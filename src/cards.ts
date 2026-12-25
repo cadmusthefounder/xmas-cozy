@@ -131,15 +131,19 @@ const patch = document.createElement('canvas')
 patch.width = 640
 patch.height = 400
 const c = patch.getContext('2d')!
+// Keep the pair centred on the duvet independently of their reading size.
 c.scale(4, 4)
+c.translate(80, 50)
+c.scale(0.56, 0.56)
+c.translate(-80, -50)
 for (const [i, card] of backs.entries()) {
   c.save()
   c.translate(i ? 103 : 59, i ? 51 : 47)
   c.transform(1, -0.1, -0.25, 0.56, 0, 0)
   c.rotate(i ? 0.33 : -0.21)
   c.shadowColor = '#1c0705ec'
-  c.shadowOffsetY = 10
-  c.shadowBlur = 15
+  c.shadowOffsetY = 5
+  c.shadowBlur = 8
   c.drawImage(card, -32, -48, 64, 96)
   c.restore()
 }
