@@ -1,8 +1,8 @@
 import { ArrowLeft, ArrowRight, X, createElement } from 'lucide'
 
 const pages = [
-  ['“Just one drink,” she said.', 'That was three hours ago.'],
-  ['I’m glad he’s met someone.', 'I’d like my chair back.'],
+  ['I could’ve just asked you', 'out for coffee.', 'Instead, I built a cabin.'],
+  ['And got a cat.', 'Anyway… coffee?'],
 ]
 
 // Small two-ink woodcuts. The firs use the same printing block at different scales.
