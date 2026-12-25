@@ -92,15 +92,15 @@
     serif;
   letter-spacing: -0.04em;
 }
-#tickets .pitch {
+#tickets .venue {
   position: absolute;
-  top: 65%;
+  top: 63%;
   height: 28%;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 91%;
-  white-space: pre-line;
+  white-space: nowrap;
   font:
     italic 440 4.6cqw/1.13 Newsreader,
     Georgia,

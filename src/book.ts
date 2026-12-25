@@ -1,8 +1,8 @@
 import { ArrowLeft, ArrowRight, X, createElement } from 'lucide'
 
 const pages = [
-  ['I could’ve just asked you', 'out for coffee.', 'Instead, I built a cabin.'],
-  ['And got a cat.', 'Anyway… coffee?'],
+  'A black cat waits outside a cabin in the snow.',
+  'A ginger cat joins her under the moon.',
 ]
 
 // Small two-ink woodcuts. The firs use the same printing block at different scales.
@@ -20,7 +20,7 @@ const cat = `
   <path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M150 137q29 7 27-13c-2-12-15-4-10 1"/>
   <path fill="#ffda83" d="M127 97q6-2 9 3-6 2-9-3m23 0q-6-2-9 3 6 2 9-3"/>
   <path fill="#fff2d2" d="M136 103h5l-2.5 3zM132 112l7 14 6-14q-6 4-13 0"/>
-  <path fill="none" stroke="currentColor" d="M130 103l-16-3m16 5-17 2m34-4 16-3m-16 5 17 2m-67 35h87m-67 4h25"/>
+  <path fill="none" stroke="currentColor" d="M130 103l-16-3m16 5-17 2m34-4 16-3m-16 5 17 2"/>
   <path stroke="#983626" stroke-width="4" d="M128 109q10 3 21 0"/>
   <circle cx="139" cy="113" r="2.5" fill="#ffca6e"/>
 `
@@ -48,7 +48,7 @@ function engraving(page: number) {
     </defs>
     <g clip-path="url(#hill-${page})">
       <path fill="currentColor" d="M0 0h276v101H0z"/>
-      <circle cx="${page ? 90 : 170}" cy="34" r="12" fill="#fce3a2"/>
+      <circle cx="${page ? 86 : 82}" cy="34" r="12" fill="#fce3a2"/>
       <g fill="#e7e4ca" opacity=".46">
         <path d="M21 53l34-17 18 11 9-3 15 9 33-15 29 24 27-15 12 9 13-17 35 12 20 48H20z"/>
         <path fill="#fff" d="M68 70l60-31-11 12 7-2-4 7 10-4-18 12 18-5-24 18zm108 0 35-31-4 12 6-3-5 12 7-4-12 17z"/>
@@ -56,12 +56,14 @@ function engraving(page: number) {
       <path fill="#f7ecd3" d="M10 86q29-24 91-14 90 18 166-19v57H10z"/>
       <g opacity=".82">${distant}</g>
       <path fill="#f7ecd3" d="M19 93Q127 73 256 95v20H18z"/>
-      ${page ? '' : cabin}
+      ${cabin}
       <g fill="#fff4d9">${snow}</g>
     </g>
     <path fill="none" stroke="currentColor" stroke-linecap="round" d="M8 104q50-11 81-8t63 0q57-3 111 9m-222 4 19-2m-6 5 26-3m-55 0 6-1m16 10 40-3m73-3q26 6 61 4m-20 6-21-3m-4 9-10-2m20-25 54 8m-160 17-14 2m21-26 11-1m69 2 15 2"/>
     ${forest(44, 104, 0.8)}${forest(65, 99, 0.6)}${forest(206, 99, 0.59)}${forest(229, 104, 0.88)}
-    ${page ? cat : `<path stroke="currentColor" fill="none" d="M101 96q-16 5 14 7t-6 12q-34 8-5 21m6-40q-6 4 19 6t11 11q-28 10-13 17 8 5 31 8m-34-29-5 2m-15 15 2 3m4-9 7-3m7 20 17 6m-18-3 9 4"/>`}
+    <g transform="translate(57 12) scale(.86)">${cat}</g>
+    ${page ? `<g transform="translate(253 28) scale(-.75 .75)" color="#b15d2e">${cat}</g>` : ''}
+    <path stroke="currentColor" opacity=".6" d="M102 134h106m-71 4h39m-13 3h28"/>
   </svg>`
 }
 
@@ -91,10 +93,8 @@ for (const [button, icon] of [
 
 let page = 0
 function show(index: number) {
-  const lines = pages[index].join('<br>')
   leaves.innerHTML = `
-    <div class="plate">${engraving(index)}</div>
-    <div class="verse"><p>${lines}</p></div>`
+    <div class="plate" role="img" aria-label="${pages[index]}">${engraving(index)}</div>`
   page = index
   prev.disabled = page === 0
   next.disabled = page === pages.length - 1
@@ -105,14 +105,9 @@ function turn(direction: number) {
   if (!pages[page + direction]) return
   show(page + direction)
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const lifting = leaves.querySelector<HTMLElement>(
-    direction > 0 ? '.plate' : '.verse',
-  )!
-  const spread = lifting.offsetWidth < leaves.offsetWidth
-  const sheet = spread ? lifting : leaves
-  const angle = spread ? direction * 79 : -79
-  for (const animation of sheet.getAnimations()) animation.cancel()
-  sheet.animate(
+  const angle = direction * -79
+  for (const animation of leaves.getAnimations()) animation.cancel()
+  leaves.animate(
     [
       {
         transform: `perspective(850px) rotateY(${angle}deg)`,

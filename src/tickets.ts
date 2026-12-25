@@ -2,45 +2,39 @@ import { createElement, RotateCw, X } from 'lucide'
 
 const outings = [
   {
-    title: 'Supper',
-    line: 'Chomp Chomp. You order for me,\nI’ll order for you.',
+    title: 'Museum',
+    venue: 'ArtScience Museum',
     ink: '#912d21',
     stamp: `
-      <ellipse cx="50" cy="52" rx="45" ry="18"/>
-      <ellipse cx="50" cy="52" rx="39" ry="13"/>
-      <g transform="rotate(32 50 40)">
-        ${[34,47,60].map(x=>`<g transform="translate(${x} 0)">
-          <path d="M0 7v66"/>
-          <path fill="currentColor" d="M-4 12q6-5 9 1l-1 10 2 7-2 10 1 10q-3 6-10 2l1-12-2-14 2-5z"/>
-          <path stroke="var(--stock)" d="M-4 20l6-3m-3 6 5-2m-9 12 7-3m-6 13 6-3m-4 7 6-3"/>
-        </g>`).join('')}
-      </g>
-      <path fill="var(--stock)" d="M60 47h29q-1 15-14 15T60 47"/>
-      <ellipse fill="currentColor" cx="74.5" cy="47" rx="14.5" ry="5"/>
-      <path stroke="var(--stock)" d="M67 47l1-1m5 2 2-1m5-1h1"/>
+      <path fill="currentColor" d="M39 58h22v9H39z"/>
+      <path d="M8 68h84M23 73h19m10 0h25"/>
+      <path fill="var(--stock)" d="M43 58Q14 53 6 21l19 8-4-17 20 17L46 5l12 22 17-16-2 20 21-11Q86 52 58 58Z"/>
+      <path fill="currentColor" d="M8 23l17 7q6 19 19 27Q19 49 8 23M46 6l12 21-7 30-10-28zM74 14l-1 18-17 24z"/>
+      <path d="M25 29q18 11 25 29m23-27L55 57"/>
     `,
   },
   {
-    title: 'Marina Barrage',
-    line: 'I’ll bring a picnic and a kite.\nYou get to watch me run.',
+    title: 'Aquarium',
+    venue: 'Singapore Oceanarium',
+    ink: '#204c72',
+    stamp: `
+      <path fill="currentColor" d="M9 42Q19 23 40 24L30 12Q50 10 59 26L74 36Q82 26 94 24L89 41 94 59Q82 56 74 47L58 55 39 68 40 59Q22 57 9 42Z"/>
+      <path stroke="var(--stock)" d="M31 27q11 15 0 29m13-18 16 4-15 6m30-11v10M14 45l6-1"/>
+      <circle fill="var(--stock)" stroke="none" cx="23" cy="38" r="3"/>
+      <circle cx="15" cy="21" r="4"/><circle cx="23" cy="10" r="2"/>
+      <path d="M10 65q6-5 12 0t12 0m22 1q6-5 12 0t12 0"/>
+    `,
+  },
+  {
+    title: 'Night Safari',
+    venue: 'Mandai',
     ink: '#215442',
     stamp: `
-      <path d="M38 54C25 52 4 66 19 72s27-21 47-13 12 17 28 10"/>
-      <path fill="var(--stock)" d="M38 54l-9-39L64 4l21 31z"/>
-      <path fill="currentColor" d="M29 15L64 4 51 23 38 54l47-19-34-12z"/>
-      <path d="M29 15q25 6 56 20M38 54 64 4m-53 26 11-4M6 37l12-4m56-26 11 5"/>
-      <path fill="currentColor" d="M20 51l10 10-1-12-7 14zm21 8 13 7-3-12-7 16z"/>
-    `,
-  },
-  {
-    title: 'East Coast',
-    line: 'One tandem bike. You steer.\nI’ll pretend to pedal.',
-    ink: '#334c68',
-    stamp: `
-      <circle cx="18" cy="52" r="15"/><circle cx="82" cy="52" r="15"/>
-      <path stroke-width="2.7" d="M18 52l11-23 9 23H18m11-23h44L58 52H38l15-23 5 23m-5-23-2-8m-22 8-3-8m56 31L70 16h9q7 1 2 7m-40-5 9 4"/>
-      <path stroke-width="5" d="M21 20h11m14 0h11"/>
-      <path d="M38 46v12h5m15 0V46h6M8 72h30m10 1h39M8 27h8M4 32h8"/>
+      <path fill="currentColor" d="M27 3a14 14 0 1 0 11 19A15 15 0 0 1 27 3Z"/>
+      <path fill="currentColor" d="M14 69q34-9 72 0H14ZM48 64l-3-17-10-4 8-1 5 2 4-13 2 12 13-6-12 11 1 17Z"/>
+      <path transform="translate(14 7) scale(.8)" fill="currentColor" d="M24 39q-5-8 9-10-1-7 10-7 9-10 21-1 11-3 13 6 16 1 10 10l-25 1-11-5-9 7Z"/>
+      <path transform="translate(14 7) scale(.8)" stroke="var(--stock)" d="M31 33q3-5 9-5m4-1q5-6 12-4m8 3q6-1 8 4"/>
+      <path d="M81 6v10m-5-5h10M11 34v6m-3-3h6"/>
     `,
   },
 ]
@@ -58,7 +52,7 @@ tickets.innerHTML = `
         <path fill="currentColor" stroke="none" d="M26 23q2 14 11 15-10 2-11 15-2-13-12-15 10-1 12-15m148 0q2 14 12 15-10 2-12 15-2-13-11-15 10-1 11-15M9 50l1 5 5 1-5 1-1 5-1-5-5-1 5-1zm182-32 1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>
         <g transform="translate(50 0)"></g>
       </svg>
-      <strong></strong><span class="pitch"></span>
+      <strong></strong><span class="venue"></span>
     </span>
     <span class="stub" aria-hidden="true"><span>Admit two</span><small></small></span>
   </button>
@@ -76,7 +70,7 @@ function draw() {
   const idea = outings[next]
   ticket.style.setProperty('--ink', idea.ink)
   ticket.querySelector('strong')!.textContent = idea.title
-  ticket.querySelector('.pitch')!.textContent = idea.line
+  ticket.querySelector('.venue')!.textContent = idea.venue
   ticket.querySelector('small')!.textContent = 'Nº 1225' + (next + 1)
   ticket.querySelector('g')!.innerHTML = idea.stamp
   next = (next + 1) % outings.length
