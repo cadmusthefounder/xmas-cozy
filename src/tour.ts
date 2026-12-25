@@ -1,8 +1,7 @@
 import {
-  CanvasTexture,
-  LinearFilter,
+  Vector3,
   Mesh,
-  MeshBasicMaterial,
+  MeshBasicNodeMaterial,
   PerspectiveCamera,
   Scene,
   SphereGeometry,
@@ -11,197 +10,289 @@ import {
   WebGPURenderer,
   RepeatWrapping,
 } from 'three/webgpu'
-import { hideHints } from './hints'
+import { hideHints, placeHints } from './hints'
 
-const panel = document.querySelector<HTMLDialogElement>('#panorama')!
+import { sideWeather, weatherMap } from './pane'
+import {
+  uv,
+  vec2,
+  float,
+  uniform,
+  positionLocal,
+  smoothstep,
+  texture,
+  vec3,
+  mix,
+} from 'three/tsl'
+import { bearing, placeObjects } from './objects'
+import { power } from './lighting'
+
+const stage = document.querySelector<HTMLElement>('#stage')!
+const room = document.querySelector<HTMLElement>('#room')!
+const button = document.querySelector<HTMLButtonElement>('#tour')!
 const screen = document.querySelector<HTMLCanvasElement>('#sphere')!
-const message = panel.querySelector('p')!
-const buttons = panel.querySelectorAll<HTMLButtonElement>('[data-view]')
 const camera = new PerspectiveCamera(75, 1, 0.01, 20)
 const scene = new Scene()
-const material = new MeshBasicMaterial()
-const globe = new Mesh(new SphereGeometry(10, 96, 64).scale(-1, 1, 1), material)
-scene.add(globe)
+const material = new MeshBasicNodeMaterial()
+scene.add(new Mesh(new SphereGeometry(10, 160, 96).scale(-1, 1, 1), material))
 const loader = new TextureLoader()
-const fingers = new Map<number, { x: number; y: number }>()
-let renderer: WebGPURenderer | undefined
+const renderer = new WebGPURenderer({ canvas: screen })
+const ready = renderer.init()
 let yaw = 0,
   pitch = 0,
   zoom = 1,
-  token = 0,
-  frame = 0,
-  wake = 0
-let loading = false
-let moving = false,
-  lit = false,
-  snowing = false,
-  previous = 0
-let tween: {
-  start: number
-  from: number
-  to: number
-  tilt: number
-  end: number
-} | null = null
-const turns: Record<string, number> = { fire: 0.322, window: 0.5, nook: 0.058 }
-const reduced = matchMedia('(prefers-reduced-motion:reduce)')
-const video = panel.querySelector('video')!
-const cold = new Image()
-
-// A patch sits on the same sphere as the panorama, so its edges stay fixed
-// when turning the camera. The source plate is 4096 x 2048.
-function patch(x: number, y: number, w: number, h: number, scale: number) {
-  const layer = document.createElement('canvas')
-  layer.width = w * scale
-  layer.height = h * scale
-  const map = new CanvasTexture(layer)
-  map.colorSpace = SRGBColorSpace
-  map.generateMipmaps = false
-  map.minFilter = LinearFilter
-  const unit = Math.PI / 2048
-  const geo = new SphereGeometry(
-    9.93,
-    48,
-    32,
-    x * unit,
-    w * unit,
-    y * unit,
-    h * unit,
-  ).scale(-1, 1, 1)
-  const mesh = new Mesh(
-    geo,
-    new MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
-  )
-  mesh.visible = false
-  scene.add(mesh)
-  return { c: layer.getContext('2d')!, mesh, map }
-}
-const stove = patch(1074, 1068, 270, 258, 1)
-const glass = patch(1540, 650, 1340, 660, 0.5)
-const flakes = Array.from({ length: 410 }, () => ({
-  x: Math.random() * 670,
-  y: Math.random() * 330,
-  s: Math.random(),
-}))
-const box = new Path2D('M7 15L267 6L267 213L28 256L7 248Z')
-const pane = new Path2D(
-  'M48 30Q330-15 663 37V216L613 206L515 240L494 255L445 257L436 307H72L42 237L76 221L56 179L33 135L37 92Z',
-)
-function animate(ms: number) {
-  const dt = Math.min(0.1, (ms - previous) / 1000)
-  previous = ms
-  if (tween) {
-    const u = Math.min(1, (ms - tween.start) / 940)
-    const ease = u * u * (3 - 2 * u)
-    yaw = tween.from + (tween.to - tween.from) * ease
-    pitch = tween.tilt + (tween.end - tween.tilt) * ease
-    if (u === 1) tween = null
-  }
-  const facing = (a: number) => Math.cos(yaw - a * 2 * Math.PI) > 0.07
-  stove.mesh.visible =
-    facing(0.295) && (lit ? video.readyState >= 2 : cold.naturalWidth > 0)
-  if (stove.mesh.visible) {
-    const { c, map } = stove
-    c.save()
-    c.clip(box)
-    c.drawImage(lit ? video : cold, 0, 0, 270, 258)
-    c.restore()
-    map.needsUpdate = true
-  }
-  glass.mesh.visible = snowing && facing(0.54)
-  if (glass.mesh.visible) {
-    const { c, map } = glass
-    c.clearRect(0, 0, 670, 330)
-    c.save()
-    c.clip(pane)
-    c.fillStyle = '#fff'
-    for (const f of flakes) {
-      f.x = (f.x + dt * (4 + 3 * f.s)) % 670
-      f.y = (f.y + dt * (8 + f.s * f.s * 27)) % 330
-      c.globalAlpha = 0.14 + f.s * 0.45
-      c.beginPath()
-      c.arc(f.x, f.y, 0.36 + 0.89 * f.s * f.s, 0, Math.PI * 2)
-      c.fill()
-    }
-    c.restore()
-    map.needsUpdate = true
+  f = 1,
+  cx = 0,
+  cy = 0,
+  version = 0,
+  layout = '',
+  loaded = false,
+  frame = 0
+let turning = false
+const reading = uniform(1),
+  bedside = uniform(1),
+  cursor = uniform(new Vector3(-1, 0, 0))
+let exposure = ''
+for (const [key, light] of [
+  ['reading', reading],
+  ['bedside', bedside],
+] as const) {
+  const target = document.getElementById(key)!
+  target.setAttribute('aria-pressed', 'true')
+  target.onclick = () => {
+    light.value = 1 - light.value
+    target.setAttribute('aria-pressed', String(!!light.value))
+    if (loaded) renderer.render(scene, camera)
   }
 }
+let skyLevel = 0
+export function changeExposure(sky = skyLevel) {
+  skyLevel = sky
+  if (!loaded) return
+  const value = [
+    power.ambient.value,
+    power.shadow.value,
+    power.lamp.value,
+  ].join(',')
+  const sideVisible = Math.abs(wrap(yaw - 2.83)) < 1.48
+  if (sideVisible) sideWeather(power.time.value, sky)
+  if (value !== exposure || power.lamp.value > 0.001 || sideVisible) {
+    exposure = value
+    renderer.render(scene, camera)
+  }
+}
+export function aim(x: number, y: number) {
+  if (loaded)
+    cursor.value
+      .set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2, 0.5)
+      .unproject(camera)
+      .normalize()
+}
 
-function draw() {
-  if (frame || !panel.open || !renderer || !material.map) return
-  clearTimeout(wake)
-  frame = requestAnimationFrame((ms) => {
-    frame = 0
-    if (!panel.open || !material.map) return
-    animate(ms)
-    camera.fov =
-      (camera.aspect < 1 ? 90 : Math.max(48, 87 - camera.aspect * 13)) / zoom
-    camera.updateProjectionMatrix()
-    camera.lookAt(
-      Math.cos(pitch) * Math.cos(yaw),
-      Math.sin(pitch),
-      Math.cos(pitch) * Math.sin(yaw),
-    )
-    renderer!.render(scene, camera)
-    if (
-      tween ||
-      (moving && (glass.mesh.visible || (lit && stove.mesh.visible)))
-    ) {
-      if (tween || fingers.size) draw()
-      else wake = window.setTimeout(draw, 32)
-    }
-  })
+const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
+
+// The CSS plane and spherical background share a pinhole camera, including
+// the off-center crop used on narrow displays. Focal lengths are in photo pixels.
+export function fitWorld(tall: boolean) {
+  const w = parseFloat(room.style.width),
+    h = parseFloat(room.style.height)
+  f = w * (tall ? 630 / 898 : 690 / 1672)
+  cx = parseFloat(room.style.left) + w / 2
+  cy = parseFloat(room.style.top) + h / 2
+  stage.style.perspectiveOrigin = cx + 'px ' + cy + 'px'
+  const name = tall ? 'portrait' : 'cabin'
+  if (name !== layout) {
+    layout = name
+    loaded = false
+    room.classList.remove('blend')
+    screen.style.visibility = 'hidden'
+    const id = ++version
+    Promise.all([ready, loader.loadAsync('media/' + name + '-world.jpg?v=7')])
+      .then(([, map]) => {
+        if (id !== version) {
+          map.dispose()
+          return
+        }
+        map.colorSpace = SRGBColorSpace
+        map.wrapS = RepeatWrapping
+        material.map?.dispose()
+        material.map = map
+        // The outpaint has no depth scan. Falloff here follows angular distance,
+        // while the front image uses the reconstructed depth and normal maps.
+        const direction = positionLocal.normalize()
+        const spot = (x: number, y: number, r: number) =>
+          smoothstep(
+            0,
+            r,
+            direction.sub(vec3(bearing(x, y))).length(),
+          ).oneMinus()
+        const book = tall ? spot(270, 303, 0.43) : spot(276, 281, 0.39)
+        const bed = spot(1155, 251, 0.52)
+        const original = texture(map).rgb
+        const intensity = power.ambient.mul(power.lamp.mul(0.76).oneMinus())
+        const fill = mix(vec3(0.067, 0.104, 0.18), vec3(1), intensity)
+        const pools = book.mul(reading).add(bed.mul(bedside)).min(1)
+        const lamps = book
+          .mul(reading.oneMinus())
+          .add(bed.mul(bedside.oneMinus()))
+          .mul(0.97)
+          .oneMinus()
+        const light = fill.add(vec3(1).sub(fill).mul(pools)).mul(lamps)
+        const radius = direction.sub(cursor).length()
+        const beam = float(0.024).div(radius.pow(2).add(0.002)).mul(power.lamp)
+        const shade = power.shadow.mul(0.38).oneMinus()
+        const wall = original
+          .mul(light)
+          .mul(shade)
+          .add(vec3(1, 0.61, 0.23).mul(beam).mul(original.sqrt().add(0.055)))
+        const x = uv().x.mul(4096).sub(3686),
+          y = uv().y.oneMinus().mul(2048).sub(815)
+        const top = tall
+          ? float(97).sub(x.mul(0.06))
+          : float(78).sub(x.mul(0.191))
+        const window = x
+          .greaterThan(tall ? 142 : 183)
+          .and(x.lessThan(tall ? 342 : 277))
+          .and(y.greaterThan(top))
+          .and(y.lessThan(tall ? 249 : 192))
+        const outside = tall
+          ? window.and(x.greaterThan(167).or(y.lessThan(215)))
+          : window
+        const weather = texture(
+          weatherMap,
+          vec2(x.div(410), y.div(350).oneMinus()),
+        )
+        const twilight = tall ? original : original.mul(vec3(0.38, 0.5, 0.67))
+        material.colorNode = outside.select(
+          mix(twilight, weather.rgb, weather.a),
+          wall,
+        )
+        material.needsUpdate = true
+        room.classList.add('blend')
+        loaded = true
+        screen.style.visibility = 'visible'
+        size()
+      })
+      .catch((error) => {
+        if (id === version) {
+          layout = ''
+          button.textContent = 'Retry'
+        }
+        console.error(error)
+      })
+  }
+  if (loaded) size()
+  else placeHints()
 }
 function size() {
-  if (!panel.open || !renderer) return
-  const w = panel.clientWidth,
-    h = panel.clientHeight
-  const ratio = Math.min(devicePixelRatio, 1920 / Math.max(w, h))
-  renderer.setSize(Math.floor(w * ratio), Math.floor(h * ratio), false)
-  camera.aspect = w / h
+  const dpr = Math.min(
+    devicePixelRatio,
+    2048 / Math.max(innerWidth, innerHeight),
+  )
+  renderer.setSize(
+    Math.round(innerWidth * dpr),
+    Math.round(innerHeight * dpr),
+    false,
+  )
   draw()
 }
-function center() {
-  tween = null
-  yaw = (camera.aspect < 1 ? 0.35 : 0.386) * Math.PI * 2
-  pitch = -0.14
-  buttons.forEach((b) => b.setAttribute('aria-pressed', 'false'))
-  zoom = 1
+function draw() {
+  if (!loaded) return
+  const w = innerWidth,
+    h = innerHeight,
+    focus = f * zoom
+  const away =
+    Math.abs(wrap(yaw)) > 0.001 ||
+    Math.abs(pitch) > 0.001 ||
+    Math.abs(zoom - 1) > 0.001
+  if (away !== turning) {
+    turning = away
+    document.body.classList.toggle('turning', away)
+    button.textContent = away ? 'Home' : '360°'
+    button.setAttribute('aria-label', away ? 'Home view' : '360° view')
+  }
+  stage.style.perspective = focus + 'px'
+  room.style.transform = away
+    ? `translateZ(${focus}px) rotateX(${pitch}rad) rotateY(${yaw}rad) translateZ(${-f}px)`
+    : 'none'
+  room.inert = Math.cos(yaw) < 0
+  camera.fov = (2 * Math.atan(h / (2 * focus)) * 180) / Math.PI
+  camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h)
+  camera.lookAt(
+    -Math.cos(pitch) * Math.cos(yaw),
+    Math.sin(pitch),
+    -Math.cos(pitch) * Math.sin(yaw),
+  )
+  if (Math.abs(wrap(yaw - 2.83)) < 1.48) sideWeather(power.time.value, skyLevel)
+  renderer.render(scene, camera)
+  placeObjects(camera, layout === 'portrait', focus, away)
+  if (!away) placeHints()
+}
+export function scenePoint(x: number, y: number) {
+  // Unproject pointer onto the image plane even after a turn.
+  const u = (x - cx) / (f * zoom),
+    v = (y - cy) / (f * zoom)
+  const z = Math.cos(pitch) + v * Math.sin(pitch)
+  const distance = z * Math.cos(yaw) - u * Math.sin(yaw)
+  if (distance < 0.01) return { x: -3, y: -3 }
+  const px = (f * (u * Math.cos(yaw) + z * Math.sin(yaw))) / distance
+  const py = (f * (v * Math.cos(pitch) - Math.sin(pitch))) / distance
+  return { x: 0.5 + px / room.offsetWidth, y: 0.5 + py / room.offsetHeight }
+}
+export function turn(x: number, y: number, scale = 1) {
+  cancelAnimationFrame(frame)
+  hideHints()
+  yaw = wrap(yaw - x / (f * zoom))
+  pitch = Math.min(1.36, Math.max(-1.36, pitch + y / (f * zoom)))
+  zoom = Math.min(2.2, Math.max(0.88, zoom * scale))
   draw()
 }
-function move(x: number, y: number, magnify = 1) {
-  tween = null
-  buttons.forEach((b) => b.setAttribute('aria-pressed', 'false'))
-  const speed = (camera.fov * Math.PI) / 180 / screen.clientHeight
-  yaw -= x * speed * (camera.aspect < 0.8 ? 1.5 : 1)
-  pitch = Math.min(1.42, Math.max(-1.42, pitch + y * speed))
-  zoom = Math.max(0.88, Math.min(2.15, zoom * magnify))
-  if (!loading) message.textContent = ''
-  draw()
+function glide(angle: number) {
+  cancelAnimationFrame(frame)
+  const a = yaw,
+    b = pitch,
+    c = zoom,
+    delta = wrap(angle - yaw)
+  const start = performance.now()
+  const instant =
+    matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.getElementById('motion')!.getAttribute('aria-pressed') === 'false'
+  const tick = (ms: number) => {
+    const r = instant ? 1 : Math.min(1, (ms - start) / 950)
+    const u = r * r * (3 - 2 * r)
+    pitch = b * (1 - u)
+    zoom = 1 + (c - 1) * (1 - u)
+    yaw = r === 1 ? angle : a + delta * u
+    draw()
+    if (r < 1) frame = requestAnimationFrame(tick)
+  }
+  frame = requestAnimationFrame(tick)
 }
-function span() {
-  const [a, b] = fingers.values()
-  return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
+export function home() {
+  if (turning) glide(0)
 }
-screen.onpointerdown = (e) => {
-  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-  screen.setPointerCapture(e.pointerId)
+button.onclick = () => {
+  if (!layout) {
+    button.textContent = '360°'
+    fitWorld(matchMedia('(max-aspect-ratio:1/1)').matches)
+  } else glide(turning ? 0 : -1.55)
 }
-screen.onpointermove = (e) => {
-  const old = fingers.get(e.pointerId)
-  if (!old) return
-  const before = fingers.size === 2 ? span() : 1
-  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-  if (fingers.size === 1) move(e.clientX - old.x, e.clientY - old.y)
-  else if (fingers.size === 2) move(0, 0, span() / before)
-}
-screen.onlostpointercapture = (e) => fingers.delete(e.pointerId)
-screen.onwheel = (e) => {
+document.getElementById('explore')!.addEventListener('click', () => {
+  if (turning && !stage.querySelector('.object:not([hidden])')) home()
+})
+stage.onwheel = (e) => {
   e.preventDefault()
-  move(0, 0, Math.exp(-e.deltaY * 0.0015))
+  turn(0, 0, Math.exp(-e.deltaY * 0.001))
 }
-panel.onkeydown = (e) => {
+window.addEventListener('keydown', (e) => {
+  if (
+    document.querySelector(':popover-open') ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey
+  )
+    return
+  if (e.key === 'Escape') home()
   const delta: Record<string, number[]> = {
     ArrowRight: [-55, 0],
     ArrowLeft: [55, 0],
@@ -213,97 +304,6 @@ panel.onkeydown = (e) => {
   if (delta[e.key]) {
     e.preventDefault()
     const [x, y, z] = delta[e.key]
-    move(x, y, z)
+    turn(x, y, z)
   }
-}
-async function load() {
-  const version = ++token
-  loading = true
-  message.textContent = 'Loading panorama…'
-  try {
-    renderer ??= new WebGPURenderer({ canvas: screen })
-    await renderer.init()
-    if (version !== token) return
-    size()
-    const map = await loader.loadAsync('media/window.jpg')
-    if (version !== token) {
-      map.dispose()
-      return
-    }
-    map.colorSpace = SRGBColorSpace
-    map.wrapS = RepeatWrapping
-    material.map?.dispose()
-    material.map = map
-    material.needsUpdate = true
-
-    message.textContent = matchMedia('(pointer:coarse)').matches
-      ? 'Swipe to look around'
-      : 'Drag to look around'
-    center()
-  } catch (error) {
-    if (version === token)
-      message.textContent = 'Couldn’t load this view. Tap a view to retry.'
-    console.error(error)
-  } finally {
-    if (version === token) loading = false
-  }
-}
-export function setupTour(
-  sync: () => void,
-  state: () => { playing: boolean; fire: boolean; snow: boolean },
-) {
-  document.getElementById('tour')!.onclick = () => {
-    hideHints()
-    panel.showModal()
-    sync()
-    const { playing, fire, snow } = state()
-    moving = playing
-    lit = fire
-    snowing = playing && snow
-    if (fire && playing) {
-      video.muted = true
-      video.play().catch(() => {})
-    }
-    if (!fire) cold.src = 'media/cold.jpg'
-    load()
-  }
-  video.onloadeddata = draw
-  cold.onload = draw
-  buttons.forEach(
-    (b) =>
-      (b.onclick = () => {
-        if (loading) return
-        if (!material.map) {
-          load()
-          return
-        }
-        const view = b.dataset.view!
-        message.textContent = ''
-        const angle = turns[view] * Math.PI * 2 - yaw
-        const to = yaw + Math.atan2(Math.sin(angle), Math.cos(angle))
-        const end = view === 'window' ? -0.035 : -0.16
-        if (reduced.matches || !moving) {
-          yaw = to
-          pitch = end
-        } else
-          tween = { start: performance.now(), from: yaw, to, tilt: pitch, end }
-        buttons.forEach((other) =>
-          other.setAttribute('aria-pressed', String(b === other)),
-        )
-        draw()
-      }),
-  )
-  document.getElementById('center')!.onclick = center
-  document.getElementById('exit')!.onclick = () => panel.close()
-  window.addEventListener('resize', size)
-  panel.onclose = () => {
-    token++
-    video.pause()
-    tween = null
-    fingers.clear()
-    clearTimeout(wake)
-    material.map?.dispose()
-    material.map = null
-    sync()
-  }
-}
+})

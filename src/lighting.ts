@@ -27,6 +27,10 @@ import {
 } from 'three/tsl'
 
 export const power = {
+  shadow: uniform(0.34),
+  clear: uniform(0),
+  ambient: uniform(1),
+  bough: uniform(1),
   tree: uniform(1),
   candles: uniform(1),
   fire: uniform(1),
@@ -56,10 +60,19 @@ export async function prepare(tall: boolean) {
   const name = tall ? 'portrait' : 'cabin'
   const images = await Promise.all(
     [
-      name + '.jpg',
-      ...['fire', 'tree', 'candles', 'ceiling', 'depth', 'normal'].map(
-        (kind) => 'media/' + name + '-' + kind + '.webp',
-      ),
+      name + '.jpg?v=7',
+      ...[
+        'fire',
+        'tree',
+        'candles',
+        'ceiling',
+        'depth',
+        'normal',
+        'effects',
+        'glass',
+        'bough',
+        'ambient',
+      ].map((kind) => 'media/' + name + '-' + kind + '.webp?v=7'),
     ].map((src) => loader.loadAsync(src)),
   )
   const dispose = () => images.forEach((image) => image.dispose())
@@ -69,8 +82,20 @@ export async function prepare(tall: boolean) {
   }
   cleanup?.()
   renderer.setSize(tall ? 898 : 1672, tall ? 1751 : 941, false)
-  const [photo, fire, tree, candles, ceiling, depth, normals] = images
-  photo.colorSpace = SRGBColorSpace
+  const [
+    photo,
+    fire,
+    tree,
+    candles,
+    ceiling,
+    depth,
+    normals,
+    effects,
+    glass,
+    bough,
+    ambient,
+  ] = images
+  ambient.colorSpace = glass.colorSpace = photo.colorSpace = SRGBColorSpace
   const material = new MeshBasicNodeMaterial()
   const quad = new QuadMesh(material)
   material.colorNode = Fn(() => {
@@ -89,20 +114,25 @@ export async function prepare(tall: boolean) {
           pos.y.oneMinus(),
         ).oneMinus(),
       )
-      .mul(smoothstep(tall ? 0.425 : 0.42, tall ? 0.45 : 0.45, pos.x))
+      .mul(smoothstep(tall ? 0.53 : 0.45, tall ? 0.56 : 0.48, pos.x))
       .mul(smoothstep(tall ? 0.82 : 0.7, tall ? 0.84 : 0.73, pos.x).oneMinus())
-      .mul(smoothstep(0.002, 0.01, pos.x.sub(tall ? 0.499 : 0.548).abs()))
+      .mul(smoothstep(0.002, 0.01, pos.x.sub(tall ? 0.613 : 0.548).abs()))
     const wave = sin(
       pos.y
         .mul(870)
         .add(t.mul(1.6))
         .add(sin(pos.x.mul(40).add(t))),
     )
-    const original = texture(
-      photo,
-      pos.add(vec2(water.mul(wave).mul(0.0012), 0)),
-    ).rgb
+    const coords = pos.add(vec2(water.mul(wave).mul(0.0012), 0))
+    const clearView = texture(glass, coords)
+    const original = mix(
+      texture(photo, coords).rgb,
+      clearView.rgb,
+      clearView.a.mul(power.clear),
+    )
+    const mask = texture(effects, pos).rgb
     const strips = texture(ceiling, pos).rgb.pow(2)
+    const garland = texture(bough, pos).rgb.pow(2)
     const bulbs = texture(tree, pos).rgb.pow(2)
     const coals = texture(fire, pos).rgb.pow(2)
     const wax = texture(candles, pos).rgb.pow(2)
@@ -124,13 +154,51 @@ export async function prepare(tall: boolean) {
       .add(sin(t.mul(11.3)).mul(0.04))
       .add(1)
     const candleGain = power.candles.mul(flutter)
-    // Subtract light in linear space. Expand highlights only for positive changes.
-    const dim = original
-      .sub(strips.mul(power.ceiling.oneMinus()))
-      .sub(bulbs.mul(min(treeGain, 1).oneMinus()))
-      .sub(coals.mul(min(power.fire, 1).oneMinus()))
-      .sub(wax.mul(min(candleGain, 1).oneMinus()))
+    // Separate room fill from local sources. The blue window stays exposed when
+    // the room is dark. The hand light gently stops down the indoor exposure.
+    const unlit = original
+      .sub(garland)
+      .sub(strips)
+      .sub(bulbs)
+      .sub(coals)
+      .sub(wax)
       .max(0)
+    const moon = texture(ambient, coords).rgb.min(
+      unlit.mul(vec3(0.145, 0.23, 0.38)).add(0.003),
+    )
+    const fill = power.ambient.mul(power.lamp.mul(0.78).oneMinus())
+    const indoor = clearView.a.oneMinus()
+    const base = mix(unlit, moon, fill.oneMinus().mul(indoor))
+    const occlusion = mask.r
+      .mul(1.3)
+      .add(mask.g.mul(0.65))
+      .min(0.95)
+      .mul(power.shadow)
+    // Keep the warm bounce on masonry and oak as the general lights go out.
+    const distanceToFire = pos
+      .sub(tall ? vec2(0.105, 0.34) : vec2(0.106, 0.33))
+      .mul(tall ? vec2(1, 1.95) : vec2(1.78, 1))
+      .length()
+    const spill = smoothstep(0.05, 0.51, distanceToFire)
+      .oneMinus()
+      .mul(power.fire)
+    const distanceToWax = pos
+      .sub(tall ? vec2(0.38, 0.21) : vec2(0.37, 0.21))
+      .mul(tall ? vec2(1, 1.95) : vec2(1.78, 1))
+      .length()
+    const glow = smoothstep(0.02, 0.2, distanceToWax).oneMinus().mul(candleGain)
+    const bounced = unlit
+      .mul(vec3(0.58, 0.32, 0.12))
+      .mul(spill.add(glow))
+      .mul(fill.oneMinus())
+    const dim = base
+      .add(bounced)
+      .mul(occlusion.oneMinus())
+      .add(garland.mul(power.bough))
+      .add(strips.mul(power.ceiling).mul(flutter))
+      .add(bulbs.mul(min(treeGain, 1)))
+      .add(coals.mul(min(power.fire, 1)))
+      .add(wax.mul(min(candleGain, 1)))
     const extra = bulbs
       .mul(max(0, treeGain.sub(1)))
       .add(coals.mul(max(0, power.fire.sub(1))))
@@ -183,7 +251,10 @@ export async function prepare(tall: boolean) {
           ),
         )
       })
-      const falloff = power.lamp.mul(shade).div(dot(delta, delta).add(0.22))
+      const falloff = power.lamp
+        .mul(1.75)
+        .mul(mix(float(1), shade, power.shadow))
+        .div(dot(delta, delta).add(0.22))
       const albedo = original.sub(bulbs).sub(coals).sub(wax).max(0.005).sqrt()
       extra.addAssign(
         albedo

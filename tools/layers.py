@@ -1,6 +1,6 @@
 """uv run --with opencv-python-headless --with scikit-image python tools/layers.py INPUT
 INPUT contains independent Nano Banana 3 passes named {cabin,portrait}-{light,normal,depth}.png.
-The portrait was edge-padded to 986 x 1752 before sending to the 9:16 model.
+Portrait passes share the same off-center crop from 986 x 1752.
 """
 from pathlib import Path
 import sys
@@ -26,22 +26,24 @@ def isolate(name):
             return None
         img = cv.imread(str(path))
         if tall:
-            return cv.resize(img,(986,1752),interpolation=cv.INTER_AREA)[:h,44:44+w]
+            return cv.resize(img,(986,1752),interpolation=cv.INTER_AREA)[:h,8:8+w]
         return cv.resize(img,(w,h),interpolation=cv.INTER_AREA)
 
     def box(left,top,right,bottom,fade):
         return np.clip(1-np.maximum.reduce([left-x,x-right,top-y,y-bottom])/fade,0,1)
     # Reject unrelated model edits outside the physical reach of each lamp.
     regions = ({
-        'tree':box(88,510,380,1285,75)*(1-box(0,924,186,1220,6)),
-        'fire':np.maximum(box(0,855,192,1440,180),box(0,1270,530,1525,145)),
-        'candles':box(243,1320,380,1496,138),
-        'ceiling':box(0,0,202,486,290)
+        'bough':box(236,38,898,474,62),
+        'tree':box(198,488,506,1281,78)*(1-box(0,740,224,889,6)),
+        'fire':np.maximum(box(0,945,210,1375,110),box(0,1270,450,1525,154)),
+        'candles':box(279,1300,412,1480,99),
+        'ceiling':box(0,706,230,863,110)
     } if tall else {
-        'tree':box(303,70,725,710,96)*(1-box(0,350,329,685,4)),
-        'fire':np.maximum(box(0,310,328,935,135),box(0,765,586,941,120)),
-        'candles':box(564,690,737,817,148),
-        'ceiling':box(0,0,382,285,360)
+        'bough':box(586,0,1672,270,49),
+        'tree':box(399,48,763,699,96)*(1-box(0,0,360,394,36)),
+        'fire':np.maximum(box(0,452,379,793,142),box(0,765,526,941,157)),
+        'candles':box(550,663,711,816,100),
+        'ceiling':box(0,144,388,376,155)
     })
     layers = {}
     for kind,area in regions.items():
@@ -72,7 +74,7 @@ def isolate(name):
         for kind,diff in layers.items():
             rgb = np.rint(np.sqrt(diff*norm)*255).astype(np.uint8)
             cv.imwrite(f'media/{name}-{kind}.webp',rgb,[cv.IMWRITE_WEBP_QUALITY,101])
-    for kind in ['depth','normal']:
+    for kind in ['depth','normal','ambient']:
         img = load(kind)
         if img is not None:
             cv.imwrite(f'media/{name}-{kind}.webp',img,[cv.IMWRITE_WEBP_QUALITY,91])

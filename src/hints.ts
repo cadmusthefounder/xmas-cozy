@@ -5,12 +5,15 @@ const portrait = matchMedia('(max-aspect-ratio:1/1)')
 const svg = 'http://www.w3.org/2000/svg'
 // Anchor in photo pixels, offset in screen pixels so labels remain legible.
 const objects = [
-  ['sky', 'Northern lights', [624, 632, 10, -53], [1120, 265, 72, -46]],
-  ['tree', 'Tree lights', [228, 884, 79, -40], [528, 365, 83, -46]],
-  ['fire', 'Fireplace', [107, 1062, 71, -39], [184, 454, -36, -54]],
-  ['candles', 'Candles', [294, 1365, -53, -40], [590, 715, -61, -41]],
-  ['cups', 'Hot chocolate', [491, 1347, 53, -62], [841, 690, 77, -43]],
-  ['letter', 'Open letter', [444, 1454, 98, 8], [847, 799, 96, 10]],
+  ['sky', 'Northern lights', [637, 632, 10, -53], [1120, 265, 72, -46]],
+  ['tree', 'Tree lights', [317, 918, 79, -46], [550, 365, 94, -46]],
+  ['fire', 'Fireplace', [98, 1162, 65, -42], [171, 616, -31, -62]],
+  ['mantel', 'Mantel', [147, 804, 48, -62], [240, 290, -25, -58]],
+  ['candles', 'Candles', [321, 1398, -74, 34], [621, 737, 58, -60]],
+  ['cups', 'Cocoa', [527, 1341, 76, -55], [838, 692, 76, -49]],
+  ['bough', 'Star', [833, 336, -94, 14], [1446, 199, -86, 23]],
+  ['gift', 'Present', [403, 1265, 31, -68], [520, 693, -67, 68]],
+  ['letter', 'Open letter', [348, 1454, 123, 37], [705, 799, 118, 46]],
 ] as const
 
 const labels = objects.map(([id, text, phone, desktop]) => {
@@ -51,7 +54,7 @@ export function placeHints() {
     const tx = Math.max(half, Math.min(innerWidth - half, x + dx))
     const ty =
       tall && id === 'sky'
-        ? innerHeight * 0.342
+        ? innerHeight * 0.393
         : Math.max(21, Math.min(bottom, y + dy))
     caption.setAttribute('x', String(tx))
     caption.setAttribute('y', String(ty))

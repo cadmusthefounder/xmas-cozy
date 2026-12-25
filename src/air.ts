@@ -1,9 +1,10 @@
+import { controls } from './controls'
 import { drawLetter, shootingStar } from './letter'
 export const canvas = document.querySelector<HTMLCanvasElement>('#weather')!
 const ctx = canvas.getContext('2d')!
 const portrait = matchMedia('(max-aspect-ratio:1/1)')
 const flakes = Array.from({ length: 8 }, (_, i) =>
-  Array.from({ length: 205 - i * 25 }, () => {
+  Array.from({ length: 340 - i * 39 }, () => {
     const z = (i + Math.random()) / 8
     return {
       x: Math.random(),
@@ -26,18 +27,71 @@ function sprite(stops: string[]) {
   c.fillRect(0, 0, 64, 64)
   return image
 }
+const mist = sprite(['#b9d4ef', '#a8c8ea99', '#9abbe800'])
+function weather(
+  t: number,
+  tall: boolean,
+  fog: number,
+  wind: number,
+  rain: number,
+) {
+  const horizon = tall ? 920 : 459
+  const left = tall ? 220 : 500
+  const width = canvas.width - left
+  ctx.save()
+  if (fog > 0.001) {
+    ctx.globalAlpha = fog * 0.34
+    ctx.fillStyle = '#91aec9'
+    ctx.fillRect(left, 0, width, canvas.height)
+    for (let i = 0; i < 36; i++) {
+      const x = left - 300 + ((i * 171 + t * (6 + wind * 18)) % (width + 600))
+      const y = horizon - 56 + Math.sin(i * 2.41 + t * 0.13) * 94
+      ctx.globalAlpha = fog * (0.13 + 0.09 * Math.sin(i * 3.62 + t * 0.26))
+      ctx.drawImage(mist, x - 385, y - 105, 770, 210)
+    }
+  }
+  if (rain > 0.001) {
+    ctx.strokeStyle = '#cadfff'
+    for (const group of flakes) {
+      for (let i = 0; i < group.length * rain; i++) {
+        const f = group[i],
+          speed = 250 + f.speed * 5
+        const y = (f.phase * 321 + t * speed) % (horizon * 1.6)
+        const x = left + ((f.phase * 911 + t * speed * wind * 0.55) % width)
+        const length = speed / 36
+        ctx.globalAlpha = 0.12 + f.alpha * rain * 0.38
+        ctx.lineWidth = f.radius * 0.46
+        ctx.beginPath()
+        ctx.moveTo(x, y)
+        ctx.lineTo(x + length * wind * 0.55, y + length)
+        ctx.stroke()
+      }
+    }
+    // Small beads catch light on the exterior pane.
+    for (let i = 0; i < rain * 138; i++) {
+      const d = flakes[1][i]
+      const x = left + ((d.phase * 192) % width)
+      const y = (d.phase * 441 + t * d.speed * 0.23) % (horizon * 1.5)
+      ctx.globalAlpha = 0.35
+      ctx.fillStyle = '#122e4e'
+      ctx.beginPath()
+      ctx.ellipse(x, y, 2, 3.4, 0, 0, 7)
+      ctx.fill()
+      ctx.fillStyle = '#cee9ff'
+      ctx.fillRect(x - 0.7, y + 1.3, 1.7, 1.5)
+    }
+  }
+  ctx.restore()
+}
 const soft = sprite(['#f5faff', '#d8efffaa', '#ecf6ff00'])
 const sharp = sprite(['#fff', '#fff', '#d4edffeb', '#d4edff00'])
 const steam = sprite(['#fff6eb60', '#ffeede33', '#ffebde00'])
-let glass: Path2D
-export function resizeAir(tall: boolean) {
+const glass = new Image()
+export function resizeAir(tall: boolean, repaint: () => void) {
   canvas.width = tall ? 898 : 1672
   canvas.height = tall ? 1751 : 941
-  glass = new Path2D(
-    tall
-      ? 'M227 256L898 98V1085L792 1085L761 1182L675 1183L662 1237L358 1227L386 1155L369 1072L338 1029L360 977L328 934L343 866L306 817L295 775L277 686L251 635L236 554H227Z'
-      : 'M504 143L1672 0V479L1570 479L1470 512L1373 508L1341 592L1235 596L1222 675L611 651L658 584L649 491L596 474L638 413L622 339L575 313L570 247L553 173H504Z',
-  )
+  glass.onload = repaint
+  glass.src = 'media/' + (tall ? 'portrait' : 'cabin') + '-glass.webp'
 }
 
 function northernLights(tall: boolean, t: number, strength: number) {
@@ -57,7 +111,7 @@ function northernLights(tall: boolean, t: number, strength: number) {
   ctx.fillStyle = gradient
   for (let layer = 0; layer < 2; layer++) {
     for (let x = start; x < stop; x += 2) {
-      if (Math.abs(x - (tall ? 448 : 917)) < 2) continue
+      if (Math.abs(x - (tall ? 551 : 917)) < 2) continue
       const u = (x - start) / (stop - start)
       const a = 6 * u + t * 0.083 + layer * 2
       const fold =
@@ -104,32 +158,47 @@ export function air(
   const { width, height } = canvas
   ctx.clearRect(0, 0, width, height)
   ctx.save()
-  ctx.clip(glass)
-  if (sky > 0.005) northernLights(tall, t, sky)
-  shootingStar(ctx, tall, age)
-  if (snow > 0.005)
-    flakes.forEach((layer, i) => {
-      for (const f of layer) {
-        f.x =
-          (f.x +
-            ((f.speed * 0.19 + 9 * Math.sin(t * 0.63 + f.phase) + 4) * dt) /
-              width) %
-          1
-        f.y = (f.y + (f.speed * dt) / height) % 1
-        const x = f.x * width,
-          y = f.y * height
-        if (Math.abs(x - (tall ? 448 : 917)) < 2) continue
-        const r = f.radius
-        ctx.globalAlpha = snow * f.alpha
-        ctx.drawImage(i > 4 ? soft : sharp, x - r, y - r, r * 2, r * 2.24)
-      }
-    })
+  if (glass.complete && glass.naturalWidth) {
+    if (sky > 0.005) northernLights(tall, t, sky)
+    shootingStar(ctx, tall, age)
+    weather(
+      t,
+      tall,
+      controls.mist,
+      controls.wind,
+      controls.mode === 'rain' ? snow : 0,
+    )
+    if (controls.mode === 'snow' && snow > 0.005)
+      flakes.forEach((layer, i) => {
+        for (let j = 0; j < layer.length * snow; j++) {
+          const f = layer[j]
+          f.x =
+            (f.x +
+              ((f.speed * controls.wind * (1.8 + 0.9 * Math.sin(t * 0.85)) +
+                8 * Math.sin(t * 0.63 + f.phase) +
+                4) *
+                dt) /
+                width) %
+            1
+          f.y = (f.y + (f.speed * dt) / height) % 1
+          const x = f.x * width,
+            y = f.y * height
+          if (Math.abs(x - (tall ? 551 : 917)) < 2) continue
+          const r = f.radius
+          ctx.globalAlpha = Math.min(1, snow + 0.45) * f.alpha
+          ctx.drawImage(i > 4 ? soft : sharp, x - r, y - r, r * 2, r * 2.24)
+        }
+      })
+    ctx.globalCompositeOperation = 'destination-in'
+    ctx.globalAlpha = 1
+    ctx.drawImage(glass, 0, 0, width, height)
+  }
   ctx.restore()
   ctx.save()
   for (const [x, y] of tall
     ? [
-        [409, 1334],
-        [489, 1329],
+        [452, 1335],
+        [526, 1331],
       ]
     : [
         [739, 691],
@@ -146,11 +215,14 @@ export function air(
     }
   }
   ctx.restore()
+  ctx.save()
+  ctx.globalAlpha = 0.2 + 0.8 * warmth
   petals()
+  ctx.restore()
   drawLetter(ctx, tall, warmth)
   if (choice >= 0) {
     ctx.save()
-    ctx.translate(...((tall ? [491, 1331] : [831, 690]) as [number, number]))
+    ctx.translate(...((tall ? [526, 1334] : [831, 690]) as [number, number]))
     ctx.shadowColor = '#361502'
     ctx.shadowBlur = 3
     for (const [x, y, a] of [
@@ -177,16 +249,16 @@ export function air(
 function petals() {
   const positions = portrait.matches
     ? [
-        [353, 1441, 0.4, 1],
-        [321, 1464, -0.6, 0.72],
-        [545, 1399, -0.4, 0.88],
-        [249, 1461, -0.2, 0.8],
+        [203, 1441, 0.4, 1],
+        [228, 1464, -0.6, 0.72],
+        [586, 1395, -0.4, 0.88],
+        [179, 1461, -0.2, 0.8],
       ]
     : [
-        [682, 783, 0.35, 1],
-        [696, 806, -0.7, 0.72],
-        [894, 754, -0.4, 0.9],
-        [572, 816, -0.3, 0.8],
+        [555, 789, 0.35, 1],
+        [590, 806, -0.7, 0.72],
+        [914, 741, -0.4, 0.9],
+        [508, 797, -0.3, 0.8],
       ]
   for (const [x, y, angle, size] of positions) {
     ctx.save()

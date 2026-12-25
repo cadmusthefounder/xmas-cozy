@@ -1,0 +1,215 @@
+#book {
+  --paper: #f8ebcf;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='152' height='152'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");
+  box-sizing: border-box;
+  width: min(820px, 93vw);
+  height: min(510px, 87dvh, 60vw);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #292721;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px #70553a,
+    0 2px 0 1px #fce9bc,
+    0 4px 0 1px #af9469,
+    0 6px 0 1px #f5e3c0,
+    0 4px 0 6px #19342c,
+    0 7px 0 6px #101d18,
+    0 19px 50px #0d07088c;
+  border-radius: 3px 4px 5px 4px;
+  font:
+    410 clamp(17px, min(2.57vw, 5.7dvh), 23px) / 1.52 Newsreader,
+    Georgia,
+    serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pinch-zoom;
+}
+#book::backdrop {
+  background: #10090578;
+}
+#book .leaves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  background: var(--grain), var(--paper);
+  cursor: pointer;
+}
+#book .plate,
+#book .verse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  position: relative;
+  transform-origin: right;
+  background:
+    linear-gradient(
+      90deg,
+      #7641130d,
+      #fff9e32b 38%,
+      #ba7e3621 88%,
+      #70452936 98%,
+      #49220080
+    ),
+    var(--grain), var(--paper);
+}
+#book .plate::before {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  content: '';
+  width: 4.5%;
+  height: 13%;
+  background: linear-gradient(
+    90deg,
+    #561a14 0%,
+    #a33628 12%,
+    #722721 83%,
+    #501b18
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+}
+#book .plate svg {
+  width: 78%;
+  max-height: 54%;
+  height: auto;
+  color: #273f4b;
+}
+#book h2 {
+  font:
+    italic 450 1.52em/1.1 Newsreader,
+    Georgia,
+    serif;
+  letter-spacing: -0.024em;
+  margin: 0.5em 0 0;
+  color: #69281f;
+}
+#book .verse {
+  transform-origin: left;
+  background:
+    linear-gradient(
+      90deg,
+      #46230066,
+      #83583730 3%,
+      #fffceb40 17%,
+      transparent 70%,
+      #95511a0d
+    ),
+    var(--grain), var(--paper);
+}
+#book p {
+  margin: 0;
+  text-align: left;
+}
+#book p span {
+  display: block;
+}
+#book p span:not(:first-child, :nth-child(3)) {
+  padding-left: 1.25em;
+}
+#book cite {
+  position: absolute;
+  top: calc(51% + 5em);
+  font-size: 0.79em;
+  color: #7a3a2b;
+}
+#book button {
+  color: #593126;
+  width: 46px;
+  height: 46px;
+}
+#book button:hover {
+  color: #a44023;
+}
+#book button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+#book button:focus-visible {
+  outline: 1px solid #6a3d2a;
+}
+#book > button {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+}
+#book .folio {
+  display: flex;
+  position: absolute;
+  gap: 9px;
+  width: max-content;
+  white-space: nowrap;
+  font:
+    480 13px/1 DM,
+    sans-serif;
+  color: #745343;
+  bottom: 4%;
+  left: 75%;
+  transform: translateX(-50%);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 649px) and (min-height: 461px),
+  (max-width: 460px) and (min-height: 380px) {
+  #book {
+    width: min(400px, 89vw);
+    height: min(578px, 86dvh, 143vw);
+    font-size: clamp(13px, min(4.5vw, 3.45dvh), 20px);
+  }
+  #book .leaves {
+    grid-template-columns: 1fr;
+    grid-template-rows: 43% 40%;
+    transform-origin: left;
+    background:
+      linear-gradient(
+        90deg,
+        #7e462c4d,
+        #fff6df5e 7%,
+        transparent 30%,
+        #a5692809 92%,
+        #a5692819
+      ),
+      var(--grain), var(--paper);
+  }
+  #book .plate,
+  #book .verse {
+    background: none;
+  }
+  #book .plate {
+    justify-content: flex-end;
+  }
+  #book .plate:before {
+    height: 22%;
+  }
+  #book .plate svg {
+    width: 72%;
+    max-height: 66%;
+  }
+  #book h2 {
+    margin-top: 0.18em;
+  }
+  #book cite {
+    top: calc(50% + 4.96em);
+  }
+  #book .folio {
+    left: 50%;
+    bottom: 1%;
+  }
+}
+@media (max-height: 460px) and (min-width: 461px), (max-height: 379px) {
+  #book {
+    width: min(680px, 94vw);
+    height: 85dvh;
+    font-size: clamp(13px, min(2.58vw, 5.1dvh), 18px);
+  }
+  #book .folio {
+    bottom: 0;
+  }
+  #book > button {
+    right: 0;
+    top: 0;
+  }
+}

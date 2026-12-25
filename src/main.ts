@@ -1,25 +1,35 @@
-import { setupTour } from './tour'
-import { placeHints, hideHints } from './hints'
+import { changeExposure, aim, fitWorld, turn, home, scenePoint } from './tour'
+import { controls, setupControls } from './controls'
+import { hideHints } from './hints'
 import { prepare, power, render } from './lighting'
 import { air, resizeAir, canvas } from './air'
 import { radiance } from './light'
 
 const el = (id: string) => document.getElementById(id)!
 const room = el('room')
-const tour = el('panorama') as HTMLDialogElement
+const stage = el('stage')
 const video = el('flames') as HTMLVideoElement
 const audio = el('crackle') as HTMLAudioElement
 const portrait = matchMedia('(max-aspect-ratio:1/1)')
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
 const target = {
   fire: true,
+  ambient: true,
+  bough: true,
   tree: true,
   candles: true,
   ceiling: true,
   sky: false,
-  snow: true,
 }
-const levels = { fire: 1, tree: 1, candles: 1, ceiling: 1, sky: 0, snow: 1 }
+const levels = {
+  ambient: 1,
+  bough: 1,
+  fire: 1,
+  tree: 1,
+  candles: 1,
+  ceiling: 1,
+  sky: 0,
+}
 type Key = keyof typeof target
 const keys = Object.keys(target) as Key[]
 let playing = !reduced.matches,
@@ -34,31 +44,11 @@ let t = 0,
 let tall: boolean
 let opening = true
 let wishStart: number | null = null
-function endWish() {
-  wishStart = null
-  document.body.classList.remove('watching')
-  el('return').hidden = true
-  room.inert = false
-  el('letter').focus({ preventScroll: true })
-  hideHints()
+el('note').addEventListener('toggle', () => {
+  const open = el('note').matches(':popover-open')
+  if (open) home()
+  wishStart = !open && playing ? t : null
   repaint()
-}
-el('wish').onclick = () => {
-  el('note').hidePopover()
-  hideHints()
-  wishStart = t
-  document.body.classList.add('watching')
-  room.inert = true
-  el('return').hidden = false
-  el('return').focus({ preventScroll: true })
-  repaint()
-}
-el('return').onclick = endWish
-document.querySelector('main')!.addEventListener('click', (event) => {
-  if (wishStart !== null && event.target === event.currentTarget) endWish()
-})
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && wishStart !== null) endWish()
 })
 const pressed = (button: Element, state: boolean) =>
   button.setAttribute('aria-pressed', String(state))
@@ -70,18 +60,18 @@ function fit() {
   const layout = portrait.matches
   if (layout !== tall) {
     tall = layout
-    resizeAir(tall)
-    video.src = tall ? 'media/stove.mp4' : 'media/hearth.mp4'
+    resizeAir(tall, repaint)
+    video.src = tall ? 'media/stove.mp4?v=7' : 'media/hearth.mp4?v=7'
     video.muted = true
-    const [x, y, w, h] = tall ? [28, 992, 160, 216] : [84, 412, 244, 236]
+    const [x, y, w, h] = tall ? [36, 1050, 128, 214] : [90, 534, 176, 214]
     Object.assign(video.style, {
       left: (100 * x) / canvas.width + '%',
       top: (100 * y) / canvas.height + '%',
       width: (100 * w) / canvas.width + '%',
       height: (100 * h) / canvas.height + '%',
       clipPath: tall
-        ? 'polygon(4% 5%,95% 4%,96% 85%,17% 97%,4% 96%)'
-        : 'polygon(4% 3%,97% 7%,97% 88%,13% 98%,4% 97%)',
+        ? 'polygon(12% 5%,96% 0%,96.5% 85.5%,10% 99.8%,9% 88%,2% 85%,2% 81%,7% 80%,10% 60%,8% 48%,1% 46%,2% 44%,9% 41%,10% 31%,4% 26%,4% 24%,11% 22%)'
+        : 'polygon(1.5% 5.6%,98.5% 0%,99% 80.4%,1.5% 99.6%)',
     })
     el('view').style.visibility = 'hidden'
     prepare(tall)
@@ -90,35 +80,44 @@ function fit() {
         if (opening && playing) {
           levels.tree = 0
           levels.candles = 0
-          levels.ceiling = 0.28
+          levels.ambient = 0.28
           power.tree.value = power.candles.value = 0
-          power.ceiling.value = 0.28
+          power.ambient.value = 0.28
           render()
         }
         opening = false
         el('view').style.visibility = 'visible'
-        room.classList.add('ready')
+
         repaint()
       })
       .catch(console.error)
     playback()
   }
-  const scale = Math.max(innerWidth / canvas.width, innerHeight / canvas.height)
+  // Leave space for the surrounding sphere on tablets instead of cutting
+  // the star and coffee table out of the taller phone photograph.
+  const horizontal = innerWidth / canvas.width
+  const vertical = innerHeight / canvas.height
+  const scale = tall
+    ? Math.min(vertical * 1.16, Math.max(horizontal * 0.95, vertical * 0.84))
+    : Math.min(horizontal * 1.29, Math.max(horizontal, vertical))
   const w = scale * canvas.width,
     h = scale * canvas.height
   Object.assign(room.style, {
     width: w + 'px',
     height: h + 'px',
-    left: (innerWidth - w) * 0.14 + 'px',
-    top: (innerHeight - h) * (tall ? 0.76 : 0.55) + 'px',
+    left:
+      (innerWidth - w) *
+        (tall && innerWidth / innerHeight > 0.62 ? 0.38 : 0.14) +
+      'px',
+    top:
+      (innerHeight - h) * (tall ? (h < innerHeight ? 0.4 : 0.76) : 0.55) + 'px',
   })
-  placeHints()
+  fitWorld(tall)
   repaint()
 }
 
 function playback() {
-  if (!tour.open && playing && target.fire && !document.hidden)
-    video.play().catch(() => {})
+  if (playing && target.fire && !document.hidden) video.play().catch(() => {})
   else video.pause()
   if (sounding && target.fire && !document.hidden) {
     audio.play().catch((error) => {
@@ -128,6 +127,7 @@ function playback() {
       }
     })
   } else audio.pause()
+  el('motion').title = playing ? 'Pause animation' : 'Play animation'
   pressed(el('motion'), playing)
   el('motion').setAttribute(
     'aria-label',
@@ -138,7 +138,7 @@ function playback() {
 
 function loop(now: number) {
   frame = 0
-  if (document.hidden || tour.open) return
+  if (document.hidden) return
   if (now - last < 31 && !dirty) {
     frame = requestAnimationFrame(loop)
     return
@@ -147,7 +147,7 @@ function loop(now: number) {
   last = now
   dirty = false
   if (playing) t += dt
-  if (wishStart !== null && t - wishStart > 8.5) endWish()
+  if (wishStart !== null && (!playing || t - wishStart > 6)) wishStart = null
   const wish = wishStart !== null
   const age = wishStart === null ? -1 : playing ? t - wishStart - 1.8 : 1.04
   let transitioning = false
@@ -163,11 +163,9 @@ function loop(now: number) {
         ? +target[key]
         : key === 'sky'
           ? 1
-          : key === 'snow'
-            ? +target.snow * 0.22
-            : key === 'ceiling'
-              ? 0
-              : +target[key] * 0.35,
+          : key === 'ambient'
+            ? 0
+            : +target[key] * 0.35,
       key === 'sky' ? 1.3 : key === 'fire' ? 4 : key === 'tree' ? 2.2 : 5,
     )
   const energy = tall ? radiance.stove : radiance.hearth
@@ -177,11 +175,24 @@ function loop(now: number) {
   power.fire.value = levels.fire * fireLevel
   power.candles.value = levels.candles
   power.ceiling.value = levels.ceiling
+  power.ambient.value = levels.ambient
+  power.bough.value = levels.bough
   power.tree.value = levels.tree
-  power.lamp.value = smooth(power.lamp.value, +holding, 12)
+  power.lamp.value = smooth(power.lamp.value, +(holding || controls.pinned), 12)
+  power.shadow.value = controls.shadow
+  changeExposure(levels.sky)
+  power.clear.value = controls.mode === 'snow' ? 1 - controls.amount : 1
   video.style.opacity = String(video.readyState >= 2 ? levels.fire : 0.001)
   render()
-  air(t, playing ? dt : 0, levels.snow, levels.sky, choice, age, levels.candles)
+  air(
+    t,
+    playing ? dt : 0,
+    controls.amount * (wish ? 0.24 : 1),
+    levels.sky,
+    choice,
+    age,
+    Math.min(1, levels.ambient + 0.42 * levels.candles + 0.16 * levels.fire),
+  )
   if (!frame && (playing || transitioning)) frame = requestAnimationFrame(loop)
 }
 function set(key: Key, value: boolean) {
@@ -189,6 +200,7 @@ function set(key: Key, value: boolean) {
   document
     .querySelectorAll('#' + key + ',[data-light="' + key + '"]')
     .forEach((b) => pressed(b, value))
+  if (key === 'ceiling') pressed(el('mantel'), value)
   if (key === 'fire') {
     if (!value) {
       sounding = false
@@ -205,9 +217,14 @@ for (const key of keys) {
   document
     .querySelectorAll<HTMLElement>('#' + key + ',[data-light="' + key + '"]')
     .forEach((b) => {
-      b.onclick = () => set(key, !target[key])
+      b.onclick = () => {
+        set(key, !target[key])
+        if (key === 'candles' && b.hasAttribute('data-light'))
+          set('ceiling', target.candles)
+      }
     })
 }
+el('mantel').onclick = () => set('ceiling', !target.ceiling)
 el('sound').onclick = () => {
   sounding = !sounding
   pressed(el('sound'), sounding)
@@ -241,7 +258,12 @@ for (const [trigger, id] of [
     { passive: true },
   )
   panel.addEventListener('touchend', (e) => {
-    if (e.changedTouches[0].clientY - start > 45) panel.hidePopover()
+    if (
+      !(e.target instanceof HTMLInputElement) &&
+      panel.scrollTop === 0 &&
+      e.changedTouches[0].clientY - start > 50
+    )
+      panel.hidePopover()
   })
 }
 const choices =
@@ -252,51 +274,97 @@ choices.forEach(
       choice = i
       choices.forEach((c, j) => pressed(c, i === j))
       el('cocoa').hidePopover()
-      set('sky', true)
-      set('candles', true)
+      home()
+      repaint()
     }),
 )
 
-// A press becomes a draggable light. Suppress the synthetic tap after a drag.
+// A tap activates the object, a drag turns, and a stationary press
+// carries the light. Suppress the browser click following either gesture.
 let timer = 0,
   used = false,
-  pointer = -1
-function locate(e: PointerEvent) {
-  const rect = room.getBoundingClientRect()
-  power.cursor.value.set(
-    (e.clientX - rect.x) / rect.width,
-    (e.clientY - rect.y) / rect.height,
-  )
+  dragging = false
+const fingers = new Map<number, { x: number; y: number }>()
+function span() {
+  const [a, b] = fingers.values()
+  return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
+}
+function locate(e: { clientX: number; clientY: number }) {
+  aim(e.clientX, e.clientY)
+  const pos = scenePoint(e.clientX, e.clientY)
+  power.cursor.value.set(pos.x, pos.y)
   repaint()
 }
-room.onpointerdown = (e) => {
-  if (!e.isPrimary || e.button !== 0) return
+stage.onpointerdown = (e) => {
+  if (e.button !== 0) return
   if (document.querySelector(':popover-open')) {
     used = true
     return
   }
-  used = false
-  pointer = e.pointerId
-  locate(e)
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+  clearTimeout(timer)
+  if (fingers.size > 1) {
+    holding = false
+    dragging = used = true
+    return
+  }
+  used = dragging = false
   timer = window.setTimeout(() => {
     used = holding = true
-    room.setPointerCapture(pointer)
-    repaint()
+    locate(e)
+    if (fingers.has(e.pointerId)) stage.setPointerCapture(e.pointerId)
   }, 320)
 }
-room.onpointermove = (e) => {
-  if (e.pointerId === pointer) locate(e)
+stage.onpointermove = (e) => {
+  const old = fingers.get(e.pointerId)
+  if (!old) return
+  const x = e.clientX - old.x,
+    y = e.clientY - old.y
+  if (!holding && !dragging && Math.hypot(x, y) < 7) return
+  clearTimeout(timer)
+  const before = fingers.size === 2 ? span() : 1
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+  used = true
+  if (holding) {
+    locate(e)
+    return
+  }
+  if (
+    !dragging &&
+    controls.pinned &&
+    room.contains(e.target as Element) &&
+    fingers.size === 1
+  ) {
+    const pt = scenePoint(old.x, old.y)
+    if (
+      Math.hypot(pt.x - power.cursor.value.x, pt.y - power.cursor.value.y) <
+      0.09
+    )
+      holding = true
+  }
+  stage.setPointerCapture(e.pointerId)
+  if (holding) {
+    locate(e)
+    return
+  }
+  dragging = true
+  stage.classList.add('moving')
+  if (fingers.size === 1) turn(x, y)
+  else if (fingers.size === 2) turn(0, 0, span() / before)
 }
-function release() {
+function release(e?: PointerEvent) {
+  if (e) fingers.delete(e.pointerId)
+  else fingers.clear()
+  if (fingers.size) return
   clearTimeout(timer)
   holding = false
-  pointer = -1
+  stage.classList.remove('moving')
   repaint()
 }
 window.addEventListener('pointerup', release)
 window.addEventListener('pointercancel', release)
-window.addEventListener('blur', release)
-room.addEventListener(
+window.addEventListener('blur', () => release())
+stage.addEventListener(
   'click',
   (e) => {
     if (used && e.detail) {
@@ -311,12 +379,19 @@ window.addEventListener(
   'pointerdown',
   () => {
     opening = false
-    if (!tour.open && playing && target.fire && video.paused)
-      video.play().catch(() => {})
+    wishStart = null
+    if (playing && target.fire && video.paused) video.play().catch(() => {})
   },
   true,
 )
-setupTour(playback, () => ({ playing, fire: target.fire, snow: target.snow }))
+setupControls(repaint)
+el('lantern').addEventListener('click', () => {
+  if (controls.pinned) {
+    locate({ clientX: innerWidth * 0.48, clientY: innerHeight * 0.65 })
+    el('tray').hidePopover()
+  }
+})
+stage.oncontextmenu = (e) => e.preventDefault()
 video.onloadeddata = repaint
 window.addEventListener('resize', fit)
 document.addEventListener('visibilitychange', playback)

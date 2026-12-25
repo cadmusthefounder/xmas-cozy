@@ -79,9 +79,9 @@ export function drawLetter(
   warmth: number,
 ) {
   ctx.save()
-  if (tall) ctx.setTransform(0.96, 0.04, -0.44, 0.68, 386, 1417)
-  else ctx.setTransform(0.85, 0.045, -0.63, 0.51, 762, 769)
-  ctx.globalAlpha = 0.74 + 0.26 * warmth
+  if (tall) ctx.setTransform(0.84, 0.04, -0.44, 0.53, 300, 1436)
+  else ctx.setTransform(0.72, 0.045, -0.52, 0.48, 674, 769)
+  ctx.globalAlpha = 0.4 + 0.6 * warmth
   ctx.drawImage(envelope, -15, -12, 190, 106)
   ctx.restore()
 }

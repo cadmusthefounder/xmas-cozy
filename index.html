@@ -12,138 +12,219 @@
     <link
       rel="preload"
       as="font"
-      href="fonts/la-belle-aurore.woff2"
+      href="fonts/newsreader.woff2"
       type="font/woff2"
       crossorigin
     />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="details.css?v=5" />
+    <link rel="stylesheet" href="details.css?v=7" />
+    <link rel="stylesheet" href="book.css?v=7" />
+    <link rel="stylesheet" href="globe.css?v=7" />
   </head>
   <body>
     <main>
-      <div id="room">
-        <picture
-          ><source media="(max-aspect-ratio:1/1)" srcset="portrait.jpg" />
-          <img
-            src="cabin.jpg"
-            alt="Two mugs of cocoa by a Christmas tree, a wood fire and a snowy fjord."
-        /></picture>
-        <canvas id="view" aria-hidden="true"></canvas>
-        <video
-          id="flames"
-          loop
-          muted
-          playsinline
-          preload="auto"
-          aria-hidden="true"
-        ></video>
-        <canvas id="weather" aria-hidden="true"></canvas>
-        <button
-          class="spot"
-          id="sky"
-          aria-label="Northern lights"
-          aria-pressed="false"
-        ></button>
-        <button
-          class="spot"
-          id="tree"
-          aria-label="Tree lights"
-          aria-pressed="true"
-        ></button>
-        <button
-          class="spot"
-          id="fire"
-          aria-label="Fireplace"
-          aria-pressed="true"
-        ></button>
-        <button
-          class="spot"
-          id="candles"
-          aria-label="Candles"
-          aria-pressed="true"
-        ></button>
-        <button
-          class="spot"
-          id="cups"
-          aria-label="Share a hot chocolate"
-          aria-expanded="false"
-        ></button>
-        <button
-          class="spot"
-          id="letter"
-          aria-label="Open the letter"
-          aria-expanded="false"
-        ></button>
+      <canvas id="sphere" aria-hidden="true"></canvas>
+      <div id="stage">
+        <div id="room">
+          <picture
+            ><source media="(max-aspect-ratio:1/1)" srcset="portrait.jpg?v=7" />
+            <img
+              src="cabin.jpg?v=7"
+              alt="Two mugs of cocoa by a Christmas tree, a wood fire and a snowy fjord."
+          /></picture>
+          <canvas id="view" aria-hidden="true"></canvas>
+          <video
+            id="flames"
+            loop
+            muted
+            playsinline
+            preload="auto"
+            aria-hidden="true"
+          ></video>
+          <canvas id="weather" aria-hidden="true"></canvas>
+          <button
+            class="spot"
+            id="sky"
+            aria-label="Northern lights"
+            aria-pressed="false"
+          ></button>
+          <button
+            class="spot"
+            id="tree"
+            aria-label="Tree lights"
+            aria-pressed="true"
+          ></button>
+          <button
+            class="spot"
+            id="fire"
+            aria-label="Fireplace"
+            aria-pressed="true"
+          ></button>
+          <button
+            class="spot"
+            id="candles"
+            aria-label="Candles"
+            aria-pressed="true"
+          ></button>
+          <button
+            class="spot"
+            id="cups"
+            aria-label="Share a hot chocolate"
+            aria-expanded="false"
+          ></button>
+          <button
+            class="spot"
+            id="letter"
+            aria-label="Open the letter"
+            aria-expanded="false"
+          ></button>
+          <button
+            class="spot"
+            id="bough"
+            aria-label="Star and garland"
+            aria-pressed="true"
+          ></button>
+          <button
+            class="spot"
+            id="mantel"
+            aria-label="Mantel candles"
+            aria-pressed="true"
+          ></button>
+          <button class="spot" id="gift" aria-label="Open present"></button>
+        </div>
       </div>
       <svg id="hints" aria-hidden="true"></svg>
-      <button id="return" aria-label="Return to the cabin" hidden>
-        Back to the cabin
-      </button>
       <audio id="crackle" src="media/fire.m4a" preload="none" loop></audio>
+      <audio
+        id="record"
+        src="media/after-snowfall.mp3"
+        preload="none"
+        loop
+      ></audio>
       <footer>
-        <h1>Merry Christmas</h1>
+        <h1>Merry <em>Christmas</em></h1>
         <nav aria-label="Cabin controls">
           <button
             id="explore"
             aria-pressed="false"
             aria-label="Explore interactive objects"
           >
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9.25" />
-              <path d="M16.4 7.6 13.6 13.6 7.6 16.4 10.4 10.4Z" /></svg
-            ><span>Explore</span>
+            <i data-lucide="compass"></i>Explore
+          </button>
+          <button id="tour" aria-label="Turn around the room">360°</button>
+          <button
+            id="music"
+            aria-label="Play music"
+            title="Play music"
+            aria-pressed="false"
+          >
+            <i data-lucide="music-2" class="off"></i
+            ><i data-lucide="audio-lines" class="on"></i>
           </button>
           <button
-            id="tour"
-            aria-label="360° view of the cabin"
-            aria-haspopup="dialog"
+            id="sound"
+            title="Fireplace sound"
+            aria-label="Fireplace sound"
+            aria-pressed="false"
           >
-            360°
-          </button>
-          <button id="sound" aria-label="Fireplace sound" aria-pressed="false">
-            <svg viewBox="0 0 24 24">
-              <path d="M3 9h4l5-4v14l-5-4H3Z" />
-              <path class="off" d="m16 10 5 5m0-5-5 5" />
-              <path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
-            </svg>
+            <i data-lucide="volume-x" class="off"></i
+            ><i data-lucide="volume-2" class="on"></i>
           </button>
           <button
             id="menu"
-            aria-label="Ambience"
+            title="Lighting and weather"
+            aria-label="Lighting and weather"
             aria-expanded="false"
             aria-controls="tray"
           >
-            <svg viewBox="0 0 24 24">
-              <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
-              <circle cx="8.5" cy="7" r="2.5" />
-              <circle cx="15.5" cy="17" r="2.5" />
-            </svg>
+            <i data-lucide="sliders-horizontal"></i>
           </button>
-          <button id="motion" aria-label="Pause animation" aria-pressed="true">
-            <svg viewBox="0 0 24 24">
-              <path class="on" d="M9 6v12m6-12v12" stroke-width="2.6" />
-              <path class="off" d="M7 5v14l11-7Z" />
-            </svg>
+          <button
+            id="motion"
+            title="Pause animation"
+            aria-label="Pause animation"
+            aria-pressed="true"
+          >
+            <i data-lucide="pause" class="on"></i
+            ><i data-lucide="play" class="off"></i>
           </button>
         </nav>
       </footer>
-      <section id="tray" popover aria-label="Ambience">
+      <section id="tray" popover aria-label="Lighting and weather">
         <header>
-          <h2>Ambience</h2>
-          <button aria-label="Close" class="close">×</button>
+          <button aria-controls="lighting" aria-pressed="true">Lighting</button>
+          <button aria-controls="climate" aria-pressed="false">Weather</button>
+          <button class="close" aria-label="Close">
+            <i data-lucide="x"></i>
+          </button>
         </header>
-        <div class="grid">
-          <button data-light="fire">Fireplace</button
-          ><button data-light="tree">Tree lights</button>
-          <button data-light="candles">Candles</button
-          ><button data-light="ceiling">Ceiling light</button>
-          <button data-light="sky">Northern lights</button
-          ><button data-light="snow">Snowfall</button>
+        <div id="lighting">
+          <button data-light="ambient">
+            <i data-lucide="lamp-ceiling"></i>Room lights
+          </button>
+          <button data-light="fire">
+            <i data-lucide="flame"></i>Fireplace
+          </button>
+          <button data-light="tree">
+            <i data-lucide="tree-pine"></i>Tree lights
+          </button>
+          <button data-light="bough">
+            <i data-lucide="star"></i>Star &amp; garland
+          </button>
+          <button data-light="candles">
+            <i data-lucide="lamp"></i>Candles
+          </button>
+
+          <label
+            ><i data-lucide="eclipse"></i>Shadows<input
+              id="shadow"
+              type="range"
+              value="34"
+              aria-label="Shadow strength"
+          /></label>
+          <button id="lantern" aria-pressed="false">
+            <i data-lucide="lightbulb"></i>Movable light
+          </button>
         </div>
-        <p>Hold and drag anywhere in the room to move a light.</p>
+        <div id="climate" hidden>
+          <div class="conditions" aria-label="Precipitation">
+            <button data-mode="clear" aria-pressed="false">
+              <i data-lucide="moon"></i>Clear
+            </button>
+            <button data-mode="snow" aria-pressed="true">
+              <i data-lucide="snowflake"></i>Snow
+            </button>
+            <button data-mode="rain" aria-pressed="false">
+              <i data-lucide="cloud-rain"></i>Rain
+            </button>
+          </div>
+          <label
+            ><i data-lucide="cloud"></i>Intensity<input
+              id="amount"
+              type="range"
+              value="56"
+          /></label>
+          <label
+            ><i data-lucide="wind"></i>Wind<input
+              id="wind"
+              type="range"
+              value="18"
+          /></label>
+          <label
+            ><i data-lucide="cloud-fog"></i>Fog<input
+              id="mist"
+              type="range"
+              value="6"
+          /></label>
+          <button data-light="sky">
+            <i data-lucide="moon-star"></i>Northern lights
+          </button>
+        </div>
       </section>
       <section id="note" popover aria-label="Christmas letter">
-        <button class="close" aria-label="Close letter">×</button>
+        <button class="close" aria-label="Close letter">
+          <i data-lucide="x"></i>
+        </button>
         <svg viewBox="0 0 240 76" aria-hidden="true">
           <g
             stroke="currentColor"
@@ -165,50 +246,15 @@
             She walks in beauty, like the night<br />Of cloudless climes and
             starry skies;
           </p>
-          <cite>Lord Byron, <i>She Walks in Beauty</i></cite>
         </blockquote>
-        <button id="wish">
-          Look up
-          <svg viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11" /></svg>
-        </button>
       </section>
-      <section id="cocoa" popover aria-label="Hot chocolate">
-        <button class="close" aria-label="Close">×</button>
-        <h2>How do you take yours?</h2>
-        <div>
-          <button>Tiny marshmallows</button><button>Extra chocolate</button>
-        </div>
+      <section id="cocoa" popover aria-label="Hot chocolate toppings">
+        <div><button>Marshmallows</button><button>Extra chocolate</button></div>
+        <button class="close" aria-label="Close">
+          <i data-lucide="x"></i>
+        </button>
       </section>
     </main>
-    <dialog id="panorama" aria-label="360 degree cabin">
-      <video
-        id="tourFire"
-        playsinline
-        muted
-        loop
-        preload="none"
-        src="media/hearth.mp4"
-        aria-hidden="true"
-      ></video>
-      <canvas
-        id="sphere"
-        aria-label="Drag or use arrow keys to look around"
-      ></canvas>
-      <button id="exit" aria-label="Close panorama">×</button>
-      <p role="status">Loading panorama…</p>
-      <nav aria-label="Viewpoints">
-        <button data-view="fire" aria-pressed="true">Fire</button>
-        <button data-view="window" aria-pressed="false">Fjord</button>
-        <button data-view="nook" aria-pressed="false">Nook</button>
-        <button id="center" aria-label="Recenter view">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="7" />
-            <circle cx="12" cy="12" r="2" />
-            <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
-          </svg>
-        </button>
-      </nav>
-    </dialog>
-    <script type="module" src="build/room.js?v=5"></script>
+    <script type="module" src="build/room.js?v=7"></script>
   </body>
 </html>
