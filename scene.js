@@ -31,6 +31,7 @@ function draw(now){
   last = now
   const {width,height} = canvas
   ctx.clearRect(0,0,width,height)
+  petals()
   ctx.save()
   ctx.clip(glass)
   ctx.fillStyle = '#eff8ff'
@@ -100,4 +101,27 @@ sound.onclick = async ()=>{
   if(enabled) await audio.resume()
   else await audio.suspend()
   sound.setAttribute('aria-pressed',enabled)
+}
+
+function petals(){
+  const positions = portrait.matches
+    ? [[353,1441,.4,1],[395,1454,-.6,.72],[545,1399,-.4,.88],[249,1461,-.2,.8]]
+    : [[682,783,.35,1],[720,795,-.7,.72],[894,754,-.4,.9],[572,816,-.3,.8]]
+  for(const [x,y,angle,size] of positions){
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.scale(size,size*.53)
+    ctx.rotate(angle)
+    const red = ctx.createLinearGradient(-16,-8,10,12)
+    red.addColorStop(0,'#ff7552')
+    red.addColorStop(.28,'#ce2827')
+    red.addColorStop(.77,'#780b15')
+    red.addColorStop(1,'#40090a')
+    ctx.fillStyle = red
+    ctx.shadowColor = '#2b0904dd'
+    ctx.shadowBlur = 3
+    ctx.shadowOffsetY = 3
+    ctx.fill(new Path2D('M15 4 Q0 16 -12 9 Q-19 4 -14 -4 C-12 -17 -1 -15 5 -8 Z'))
+    ctx.restore()
+  }
 }
