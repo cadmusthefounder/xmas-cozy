@@ -1,4 +1,4 @@
-import { createElement, Heart, Eraser, X } from 'lucide'
+import { createElement, Eraser } from 'lucide'
 
 const glass = document.createElement('section')
 glass.id = 'glass'
@@ -7,24 +7,15 @@ glass.setAttribute('role', 'dialog')
 glass.setAttribute('aria-label', 'Draw on the window')
 glass.innerHTML = `
   <img alt="The fjord at dusk" draggable="false">
-  <canvas aria-label="Draw on the misted glass"></canvas>
+  <canvas aria-label="Trace the other half of the heart"></canvas>
   <button class="close" aria-label="Close window"></button>
-  <div>
-    <button aria-label="Draw heart"></button>
-    <button aria-label="Clear drawing"></button>
-  </div>`
+  <button class="erase" aria-label="Erase my drawing"></button>`
 document.body.append(glass)
-const [close, heart, clear] = glass.querySelectorAll('button')
-for (const [button, icon] of [
-  [close, X],
-  [heart, Heart],
-  [clear, Eraser],
-] as const) {
-  button.append(
-    createElement(icon, { 'aria-hidden': 'true', 'stroke-width': 1.6 }),
-  )
-  button.title = button.getAttribute('aria-label')!
-}
+const [close, clear] = glass.querySelectorAll('button')
+clear.append(
+  createElement(Eraser, { 'aria-hidden': 'true', 'stroke-width': 1.6 }),
+)
+clear.title = 'Erase my drawing'
 const scene = glass.querySelector('img')!
 const fog = glass.querySelector('canvas')!
 const ctx = fog.getContext('2d')!
@@ -36,8 +27,13 @@ let tip: { x: number; y: number; id: number } | undefined
 
 // Use the same photograph for the clear view and for light scattered by the mist.
 // Reducing it to a tiny texture first gives a soft blur on mobile Safari too.
+// Store finger strokes in heart-sized units, so rotating a phone can
+// redraw them against a different crop of the fjord.
+type Point = { x: number; y: number }
+const strokes: Point[][] = []
+let side = 0
 function prepare() {
-  const tall = glass.clientWidth < glass.clientHeight
+  const tall = matchMedia('(max-aspect-ratio: 1/1)').matches
   const src =
     document.querySelector<HTMLImageElement>('#room img')?.currentSrc ||
     (tall ? 'portrait.jpg' : 'cabin.jpg')
@@ -68,8 +64,19 @@ function prepare() {
   blur
     .getContext('2d')!
     .drawImage(scene, x, y, w / scale, h / scale, 0, 0, blur.width, blur.height)
+  side = Math.min(fog.width * 0.68, fog.height * 0.68)
   mist(blur)
-  trace()
+  trace(!strokes.length)
+  for (const stroke of strokes) {
+    for (const p of stroke) {
+      const x = fog.width / 2 + p.x * side
+      const y = fog.height / 2 + p.y * side
+      wipe(x, y)
+      tip = { x, y, id: -1 }
+    }
+    tip = undefined
+  }
+  clear.disabled = !strokes.length
 }
 
 const frost = document.createElement('canvas')
@@ -171,37 +178,34 @@ function wipe(x: number, y: number, pressure = 1) {
     ctx.fillStyle = brush
     ctx.fillRect(a - r, b - r, r * 2, r * 2)
   }
-  clear.disabled = false
 }
-function trace() {
+function trace(animate: boolean) {
   reset()
   const w = fog.width,
     h = fog.height
-  const side = Math.min(w * 0.64, h * 0.6)
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-  path.setAttribute(
-    'd',
-    'M56 94 C44 78 4 51 5 32 C6 6 31 3 47 27 C52 11 67 1 81 8 C114 24 78 65 48 95',
-  )
-  const n = Math.ceil((side * 3) / (radius * 0.28))
+  path.setAttribute('d', 'M50 94 C38 80 4 53 5 32 C6 6 32 2 50 28')
+  const n = Math.ceil((side * 1.6) / (radius * 0.28))
   const length = path.getTotalLength()
   const instant =
-    reduced.matches || document.querySelector('#motion[aria-pressed=false]')
+    !animate ||
+    reduced.matches ||
+    document.querySelector('#motion[aria-pressed=false]')
   const start = performance.now()
   let i = 0
   function step(now: number) {
-    const p = instant ? 1 : Math.max(0, Math.min(1, (now - start) / 1450))
+    const p = instant ? 1 : Math.max(0, Math.min(1, (now - start) / 880))
     while (i <= p * n) {
       const q = path.getPointAtLength((length * i) / n)
       const x = w * 0.5 + side * (q.x / 100 - 0.5)
-      const y = h * 0.47 + side * (q.y / 100 - 0.5)
+      const y = h * 0.5 + side * (q.y / 100 - 0.5)
       const pressure =
         (0.88 + 0.13 * Math.sin((i / n) * 11)) *
         Math.min(1, 0.4 + (i / n) * 8, 0.2 + (1 - i / n) * 14)
       wipe(x, y, pressure)
       i++
     }
-    if (i <= n) frame = requestAnimationFrame(step)
+    frame = i <= n ? requestAnimationFrame(step) : 0
   }
   step(start)
 }
@@ -213,24 +217,44 @@ function point(e: PointerEvent) {
     id: e.pointerId,
   }
 }
+function addPoint(p: ReturnType<typeof point>) {
+  strokes[strokes.length - 1].push({
+    x: (p.x - fog.width / 2) / side,
+    y: (p.y - fog.height / 2) / side,
+  })
+  wipe(p.x, p.y)
+  tip = p
+}
 fog.onpointerdown = (e) => {
   if (!e.isPrimary || e.button !== 0) return
-  cancelAnimationFrame(frame)
+  if (!side) return
+  // A quick first touch must never interrupt the left half.
+  if (frame) trace(false)
   fog.setPointerCapture(e.pointerId)
-  tip = point(e)
-  wipe(tip.x, tip.y)
+  strokes.push([])
+  addPoint(point(e))
+  clear.disabled = false
 }
 fog.onpointermove = (e) => {
   if (!tip || e.pointerId !== tip.id) return
-  const p = point(e)
-  wipe(p.x, p.y)
-  tip = p
+  addPoint(point(e))
 }
 fog.onlostpointercapture = () => {
   tip = undefined
 }
-clear.onclick = reset
-heart.onclick = trace
+clear.onclick = () => {
+  strokes.length = 0
+  trace(false)
+}
+let grab = 0
+close.onpointerdown = (e) => {
+  grab = e.clientY
+  close.setPointerCapture(e.pointerId)
+}
+close.onpointermove = (e) => {
+  if (close.hasPointerCapture(e.pointerId) && e.clientY - grab > 46)
+    glass.hidePopover()
+}
 close.onclick = () => glass.hidePopover()
 scene.onload = prepare
 window.addEventListener('resize', () => {
@@ -238,11 +262,45 @@ window.addEventListener('resize', () => {
   cancelAnimationFrame(resizeFrame)
   resizeFrame = requestAnimationFrame(prepare)
 })
+// Keep their drawing on the actual pane after leaving the close-up.
+const imprint = document.createElement('canvas')
+imprint.width = 0
+function saveDrawing() {
+  imprint.width = imprint.height = strokes.length ? 420 : 0
+  if (!strokes.length) return
+  const c = imprint.getContext('2d')!
+  const size = side * 1.44
+  c.drawImage(
+    fog,
+    (fog.width - size) / 2,
+    (fog.height - size) / 2,
+    size,
+    size,
+    0,
+    0,
+    420,
+    420,
+  )
+  c.globalCompositeOperation = 'destination-in'
+  const haze = c.createRadialGradient(210, 210, 105, 210, 210, 210)
+  haze.addColorStop(0, '#000b')
+  haze.addColorStop(0.5, '#0007')
+  haze.addColorStop(1, '#0000')
+  c.fillStyle = haze
+  c.fillRect(0, 0, 420, 420)
+}
+export function drawFrost(ctx: CanvasRenderingContext2D, tall: boolean) {
+  if (!imprint.width) return
+  ctx.globalAlpha = 1
+  if (tall) ctx.drawImage(imprint, 570, 905, 222, 222)
+  else ctx.drawImage(imprint, 951, 415, 248, 248)
+}
 glass.ontoggle = () => {
   if (glass.matches(':popover-open')) return
   cancelAnimationFrame(frame)
   cancelAnimationFrame(resizeFrame)
   tip = undefined
+  saveDrawing()
 }
 export function openFrost() {
   glass.showPopover()

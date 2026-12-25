@@ -1,5 +1,13 @@
 import { syncCat } from './cat'
-import { changeExposure, aim, fitWorld, turn, home, scenePoint } from './tour'
+import {
+  changeExposure,
+  aim,
+  fitWorld,
+  turn,
+  home,
+  scenePoint,
+  leaveCat,
+} from './tour'
 import { controls, setupControls } from './controls'
 import { setupSound, soundFire } from './sound'
 import { openFrost } from './frost'
@@ -239,6 +247,7 @@ el('mantel').onclick = () => set('ceiling', !target.ceiling)
 setupSound()
 el('cookies').onclick = openBiscuit
 el('frost').onclick = openFrost
+el('glass').addEventListener('toggle', repaint)
 el('stocking').onclick = openTickets
 el('star').onclick = () => {
   if (!target.bough) set('bough', true)
@@ -381,7 +390,7 @@ window.addEventListener('blur', () => release())
 stage.addEventListener(
   'click',
   (e) => {
-    if (used && e.detail) {
+    if (e.detail && (used || (e.target !== el('cat') && leaveCat()))) {
       e.preventDefault()
       e.stopPropagation()
     }

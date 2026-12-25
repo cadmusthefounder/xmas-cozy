@@ -99,9 +99,9 @@
   gap: 5%;
 }
 #snapshot svg {
-  width: 42%;
+  width: 75%;
   height: auto;
-  color: #693521;
+  color: #594431;
 }
 @media (prefers-reduced-motion: no-preference) {
   #snapshot {

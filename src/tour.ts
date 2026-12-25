@@ -58,14 +58,23 @@ loadCat(() => {
   if (loaded) renderer.render(scene, camera)
 })
 const cat = objects.find((item) => item.button.id === 'cat')!
+let beforeCat: { yaw: number; pitch: number; zoom: number } | undefined
 cat.button.onclick = () => {
   meow()
+  beforeCat ??= { yaw, pitch, zoom }
   const [x, y] = layout === 'portrait' ? cat.phone : cat.wide
   glide(
     ((x - 630) * Math.PI) / 630,
     ((315 - y) * Math.PI) / 630,
-    Math.min(2.15, innerHeight / (f * 0.56)),
+    Math.max(zoom, Math.min(2.15, innerHeight / (f * 0.56))),
   )
+}
+export function leaveCat() {
+  if (!beforeCat) return false
+  const previous = beforeCat
+  beforeCat = undefined
+  glide(previous.yaw, previous.pitch, previous.zoom)
+  return true
 }
 loadPrint(() => {
   if (loaded) renderer.render(scene, camera)
@@ -333,6 +342,9 @@ export function turn(x: number, y: number, scale = 1) {
   pitch = Math.min(1.36, Math.max(-1.36, pitch + y / (f * zoom)))
   zoom = Math.min(2.2, Math.max(0.88, zoom * scale))
   draw()
+  // Panning away or manually zooming out ends the close-up too.
+  if (cat.button.hidden || (beforeCat && scale < 1 && zoom <= beforeCat.zoom))
+    beforeCat = undefined
 }
 function glide(angle: number, targetPitch = 0, targetZoom = 1) {
   cancelAnimationFrame(frame)
@@ -356,13 +368,15 @@ function glide(angle: number, targetPitch = 0, targetZoom = 1) {
   frame = requestAnimationFrame(tick)
 }
 export function home() {
+  beforeCat = undefined
   if (turning) glide(0)
 }
 button.onclick = () => {
   if (!layout) {
     button.textContent = '360°'
     fitWorld(matchMedia('(max-aspect-ratio:1/1)').matches)
-  } else glide(turning ? 0 : 2.59)
+  } else if (turning) home()
+  else glide(2.59)
 }
 stage.onwheel = (e) => {
   e.preventDefault()
@@ -376,7 +390,7 @@ window.addEventListener('keydown', (e) => {
     e.metaKey
   )
     return
-  if (e.key === 'Escape') home()
+  if (e.key === 'Escape' && !leaveCat()) home()
   const delta: Record<string, number[]> = {
     ArrowRight: [-55, 0],
     ArrowLeft: [55, 0],

@@ -11,12 +11,26 @@ panel.innerHTML = `
 <button id="snapshot" aria-pressed="false">
   <span class="mount"><img alt="Two foxes nuzzling in the snow outside the cabin" src="media/foxes.webp"></span>
   <span class="message" aria-hidden="true">
-    <svg viewBox="0 0 150 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" aria-hidden="true">
-      <path d="M17 84q32-3 58 0t59-1M26 47q0 30 10 34t20 0q9-6 10-34m-40-1a20 5 0 1 0 .1 0M26 51C7 40 6 68 29 68M84 48q0 24 8 32 8 7 21 .5 7-4 10-32m-39 0a19.5 4.5 0 1 0 .1 0M123 53q15-7 13 5t-17 12"/>
-      <path d="M45 36c8-11-10-11 2-24m56 25c-8-11 9-9 0-22" opacity=".66"/>
-      <path stroke="#992f23" d="M75 32C42 10 69 2 75 18 85-2 102 17 75 32Z"/>
+    <svg viewBox="0 0 236 147" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+      <defs>
+        <g id="fir-sketch">
+          <path d="M0 0q-1-37 1-73m0 4-7 13 6-3-12 16 10-5-13 17 12-5-14 17 12-5-14 13 21-7 18 6-14-15 10 5L3-40l11 7L3-49l7 4-8-14 4 1-5-14"/>
+          <path d="m2-31 6 5m-8 0-10 7m12-2 6 2m-9-32-4 3m3 7-6 5"/>
+        </g>
+      </defs>
+      <path opacity=".54" d="m31 74 28-28 14 12 26-34 27 29 12-9 13 11 28-32 37 42m-51-20 14-22 3 15 5 6m-85-16-10 20 8-8 5 3 2-9M57 49l-7 15"/>
+      <use href="#fir-sketch" transform="translate(38 115) scale(1.13)"/>
+      <use href="#fir-sketch" transform="translate(63 108) scale(.7)"/>
+      <use href="#fir-sketch" transform="translate(192 110) scale(.93)"/>
+      <use href="#fir-sketch" transform="translate(213 114) scale(.66)"/>
+      <path fill="#f8edda" d="M68 108V79l27-27 55 1 30 29-8 1v23l-48 2z"/>
+      <path d="m62 84 32-34 57 1 29 31-58 1-27-26-27 29zM94 50l31 30 50-1M73 84v24m44-30v31m6-24v22m49-24v24m-95-28h36m-34-4h28m-22-5h17"/>
+      <path d="M139 60V43h11v17m-12-17v-4h14l-2 4m-7-9c15-13-15-14 6-27m2 26c4-5-1-7 1-10"/>
+      <path fill="#dd9d55" d="M81 85h10v12H81zm47 2h16v13h-16zm21-1h17v13h-17z"/>
+      <path d="M86 85v12m-5-6h10m45-4v13m21-14v13m-29-6h38m-70 15V85h13v23m-4-11h1M12 119q42-13 78-10t56-1q54-3 76 9m-161 1 12-2m40-5q33 5 4 13t-24 19m14-31q25 4-7 11t-36 15m96-18q22-4 42-1m-60 9 15-2M26 126h13m22 4h9"/>
+      <path stroke="#8b3027" d="M101 30C87 19 97 14 101 21c7-9 13 0 0 9z" transform="translate(-29 -11)"/>
     </svg>
-    Can I take you out<br>for hot chocolate?
+    My other opener<br>was “hey”.
   </span>
 </button>
 <button class="turn">Turn over</button>`

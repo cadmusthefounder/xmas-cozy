@@ -100,7 +100,7 @@
   align-items: center;
   justify-content: center;
   width: 91%;
-  text-wrap: balance;
+  white-space: pre-line;
   font:
     italic 440 4.6cqw/1.13 Newsreader,
     Georgia,

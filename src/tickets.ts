@@ -2,43 +2,53 @@ import { createElement, RotateCw, X } from 'lucide'
 
 const outings = [
   {
-    title: 'Arcade',
-    line: 'Loser buys fries.',
+    title: 'Portrait duel',
+    line: 'Draw each other in 60 seconds.\nWrong hand only.',
     ink: '#912d21',
     stamp: `
-      <path d="M31 11l30-6 13 6-4 12-4 2 2 14 9 5-3 23-30 5-14-7 1-22 4-3 1-15-5-3z"/>
-      <path d="M31 11l14 5 29-5m-29 5-1 10 26-4m-26 4 1 16 23-4m-23 4-6 8 38-6m-38 6 2 20m-10-27 8 7M43 55l30-5m-24-6 1-5"/>
-      <path fill="currentColor" d="M48 18l22-4-1 5-21 4zm-1 10 17-3 1 11-17 3zM33 27l8 3 1 10-7 2 3-3 1-9zm12 30 25-4-1 11-23 5zM35 15l6 2-1 7-5-2z"/>
-      <path stroke="var(--stock)" d="M51 33l3-1 1 2 3-5 3 2 2-1m-9 28 6-1v5l-6 1z"/>
-      <circle fill="currentColor" cx="50" cy="39" r="2.4"/>
-      <path d="M60 43h2m3-1h2M31 47l5 5m-5-1 5 5m-5-1 5 5m-5-1 5 5m-5-1 5 5M20 71l16-1m10 5 32-5m-13 5 19-3"/>
+      <g transform="rotate(-8 44 42)">
+        <path fill="var(--stock)" d="M20 9h48v60H20z"/>
+        <path d="M69 12h2v60H23m1-3v-5m-1-49h41M26 5v7m7-7v7m7-7v7m7-7v7m7-7v7m7-7v7"/>
+        <path fill="currentColor" d="M32 38q-6-1-4-7-3-5 4-7 1-5 8-3 4-5 10 0 11-4 10 5 5 2 2 7-4-3-9-2l-6-4q-1 4-10 4l-4 12z"/>
+        <path stroke="var(--stock)" d="M31 29q1-4 5-3m5-1q3-5 7-1m7 0 3 1"/>
+        <path d="M33 41c-8-10-8 6 0 5q4 12 13 11t11-21m-20 1 4-1m9 0 4 1m-15 2v1m13-1v1m-7-6 3 10-4 1m-5 2q4 8 13 0m-12 9v3l-11 4m20-7v3l9 5"/>
+        <path stroke-width="1.3" d="M39 59q4 10 10 0M27 60l6-2m-9 6 6-2m24 5 6-1"/>
+      </g>
+      <path fill="var(--stock)" d="M60 68l2-11 25-37q3-3 7 3L69 61z"/>
+      <path fill="currentColor" d="M60 68l1-6 4 2zm23-42 4-6q3-3 7 3l-4 6z"/>
+      <path d="M62 57l7 4m-4-3 20-30m-4 0 7 4M8 71l26 2m31-1 17-2m-13 5 7-1"/>
     `,
   },
   {
-    title: 'Bookshop',
-    line: 'Pick a book for each other.',
+    title: 'The long way',
+    line: 'Heads, left. Tails, right.\nWe stop at dessert.',
     ink: '#215442',
     stamp: `
-      <path d="M19 50l19-7 43 6q-5 4-2 10l-20 9-40-6q-6-4 0-12zM19 50l40 7 22-8M59 57q-4 5 0 11m1-8 17-7m-17 11 16-7"/>
-      <path fill="currentColor" d="M21 52l33 6-1 7-33-5q-3-4 1-8z"/>
-      <path stroke="var(--stock)" d="M25 53v7m4-6v7m19-4v7m-15-6 10 2"/>
-      <path d="M20 40l22-9 41 4q5 5 1 10l-22 10-42-6q4-5 0-9zm0 0 43 5 20-10m-20 10q5 6-1 10m-37-12 34 5m-33-2 34 5m11-8 1 5m3-7 1 5m3-7 1 5"/>
-      <path d="M31 37Q45 18 69 12m-29 17q-1-13 7-16-1 11-7 16zm7-6q11-2 15 3-12 3-15-3zM30 36q2-9-8-11 0 7 8 11z"/>
-      <path fill="currentColor" d="M65 14Q63 5 71 8q9-6 12 2-1 10-10 10z"/>
-      <path stroke="var(--stock)" d="M67 11q3 0 7 6-2-7 6-7"/>
-      <path d="M12 64l27 5m-13-1 11 3m28-2 13-6m-16 9 11-4"/>
+      <path d="M45 65V16q0-5 3-5t3 5v49M48 55v11M48 14v6"/>
+      <path fill="currentColor" d="M14 17l44 5-2 13-44-5-8-8z"/>
+      <path stroke="var(--stock)" d="M12 23l39 4m-34-7-5 3 4 4m30 2 2-4"/>
+      <path fill="var(--stock)" d="M34 39l45-5 10 5-8 9-46 5z"/>
+      <path d="M39 46l41-6-5-2m5 2-4 5m-29-3 2 5"/>
+      <g transform="rotate(25 73 16)">
+        <ellipse cx="73" cy="16" rx="10" ry="12"/>
+        <path d="M73 4q-13-2-14 12-1 11 13 12M60 12h3m-4 4h4m-4 4h4"/>
+        <path fill="currentColor" d="M73 23c-10-9-5-15 0-9 6-7 9 0 0 9z"/>
+      </g>
+      <path d="m84 27 6 3m-3-8h7m-35 2 2-3M17 63l14-3 13 5 15-2 13-5 15 3m-79 5 18-2m14 3 19 1c-28 2-30 4-20 9m7-1q-8-3 17-4l19-2m-52-9-5-7 8 5 1-4 4 6m34-3 3-5-1 5 6-3"/>
     `,
   },
   {
-    title: 'Dumplings',
-    line: 'Rock, paper, scissors for the last one.',
+    title: 'Jazz bar',
+    line: 'We make up how the couple\nnext to us met.',
     ink: '#334c68',
     stamp: `
-      <ellipse cx="50" cy="43" rx="36" ry="11"/>
-      <path d="M14 43l3 17q8 15 66 2l3-19M15 48q20 19 70 1m-69 6q23 16 68 0m-58 9 2-8m9 11 1-8m11 9v-8m10 7 1-7m10 5 1-7m7 5 1-7"/>
-      <path fill="var(--stock)" d="M21 44q3-10 12-13l4-4 5 3 2 2 5 1 6 12q-17 9-34-1zm20 4q2-9 10-10l6-6 6 2 3-1 2 3q9 3 10 10-15 9-37 2z"/>
-      <path d="M31 38l6-10m0 12 4-10m1 8 2-5m6 14q1-5 7-14m-1 13 6-11m2 10 2-11m4 10-2-8m-16-5L86 5m-31 28L92 12"/>
-      <path d="M27 26q-5-5 0-10t-1-9m10 14q-5-4 0-8t0-9m9 20q-4-3 0-7t1-6m-27 56 15 4m-7-1 14 3m12-1 29-6m-12 6 9-2"/>
+      <path fill="currentColor" d="M24 17l7-4q13-13 19-1c4 9 2 13 6 20l12 22q7 13 12 2 2-5-5-13l13-7q8 22-4 31C71 80 60 73 55 63L41 23q-2-7-10-4l-7 1z"/>
+      <path fill="var(--stock)" d="M69 42q8-2 18-15l7 12q-9 1-17 9z"/>
+      <ellipse cx="79" cy="34" rx="14" ry="3" fill="currentColor" transform="rotate(-34 79 34)"/>
+      <path d="M33 13q8-11 16-6 6 3 7 15m-16 6 13 35m-13-27 9-4m-6 11 9-4m-6 10 9-4m-7 11 9-4m-6 11 9-4"/>
+      <path stroke="var(--stock)" d="M45 15q1 9 7 19l13 28q6 14 18 0m-26-8 6-2m-3 8 6-3m-17-31 5-2M84 50l2 8"/>
+      <path fill="currentColor" d="M16 55c-1-6 10-11 12-4 1 5-11 10-12 4zm10-3V29l11-4v6l-9 4v17zm40-34c-5-3 1-9 7-7 4 3-1 9-7 7zm6-5V2q11 2 7 9-1-5-5-4v7z"/>
+      <path d="M9 63l21-4m-13 7 10-2M34 70l20-3m-11 6 13-2"/>
     `,
   },
 ]

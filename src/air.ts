@@ -1,3 +1,4 @@
+import { drawFrost } from './frost'
 import { getBiscuit } from './biscuit'
 import { controls } from './controls'
 import { drawLetter, shootingStar } from './letter'
@@ -250,6 +251,7 @@ export function air(
           ctx.drawImage(i > 4 ? soft : sharp, x - r, y - r, r * 2, r * 2.24)
         }
       })
+    drawFrost(ctx, tall)
     ctx.globalCompositeOperation = 'destination-in'
     ctx.globalAlpha = 1
     ctx.drawImage(glass, 0, 0, width, height)
