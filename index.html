@@ -24,10 +24,15 @@ h1{position:fixed;top:22%;left:26%;right:2%;font-size:clamp(24px,7.8vw,6vh);text
 main:after{inset:82% 0 0;background:linear-gradient(transparent,#100906dc)}
 }
 </style>
+<link rel="stylesheet" href="details.css">
 <main>
 <div id="room">
 <picture><source media="(max-aspect-ratio:1/1)" srcset="portrait.jpg"><img src="cabin.jpg" alt="A glowing fireplace and Christmas tree beside two mugs of cocoa overlooking a snowy Norwegian fjord."></picture>
 <canvas aria-hidden="true"></canvas>
+<button class="spot" id="sky" aria-label="Northern lights" aria-pressed="false"></button>
+<button class="spot" id="tree" aria-label="Twinkling tree lights" aria-pressed="false"></button>
+<button class="spot" id="fire" aria-label="Fireplace crackle" aria-pressed="false"></button>
+<button class="spot" id="cups" aria-label="Make hot chocolate" aria-haspopup="dialog"></button>
 </div>
 <footer>
 <h1>Merry <em>Christmas</em></h1>
@@ -37,5 +42,15 @@ main:after{inset:82% 0 0;background:linear-gradient(transparent,#100906dc)}
 </nav>
 </footer>
 </main>
-<script src="scene.js"></script>
+<dialog aria-labelledby="question">
+<button id="close" aria-label="Close">×</button>
+<h2 id="question">Hot chocolate?</h2>
+<p>Mine’s the one with extra chocolate.<br>What goes in yours?</p>
+<div>
+<button class="choice">Tiny marshmallows</button>
+<button class="choice">Extra chocolate</button>
+</div>
+</dialog>
+<script src="details.js"></script>
+<script src="scene.js?v=2"></script>
 </html>

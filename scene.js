@@ -34,6 +34,7 @@ function draw(now){
   petals()
   ctx.save()
   ctx.clip(glass)
+  aurora(dt)
   ctx.fillStyle = '#eff8ff'
   for(const f of flakes){
     const d = f.depth
@@ -47,6 +48,7 @@ function draw(now){
   ctx.restore()
   ctx.save()
   ctx.globalCompositeOperation = 'lighter'
+  if(active(fire)) lights[0][2] = 230; else lights[0][2] = portrait.matches ? 155 : 188
   lights.forEach(([x,y,r],i)=>{
     const t = now*.001+i*4
     ctx.globalAlpha = .24+.09*Math.sin(t*9)+.06*Math.sin(t*17)+.05*Math.sin(t*23)
@@ -57,7 +59,9 @@ function draw(now){
     ctx.fillRect(x-r,y-r,r*2,r*2)
   })
   ctx.restore()
+  details()
 }
+
 function loop(now){
   if(now-last>=32) draw(now)
   frame = requestAnimationFrame(loop)
@@ -98,9 +102,15 @@ let audio
 sound.onclick = async ()=>{
   audio ??= fireplace()
   const enabled = sound.getAttribute('aria-pressed')==='false'
-  if(enabled) await audio.resume()
-  else await audio.suspend()
   sound.setAttribute('aria-pressed',enabled)
+  fire.setAttribute('aria-pressed',enabled)
+  draw(performance.now())
+  try {
+    if(enabled) await audio.resume()
+    else await audio.suspend()
+  } catch {
+    for(const control of [sound,fire]) control.setAttribute('aria-pressed',audio.state==='running')
+  }
 }
 
 function petals(){
