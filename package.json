@@ -1,0 +1,17 @@
+{
+  "name": "xmas-cozy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && vite build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "three": "0.181.2"
+  },
+  "devDependencies": {
+    "vite": "^7.3.0",
+    "typescript": "^5.9.0",
+    "@types/three": "0.181.0"
+  }
+}
