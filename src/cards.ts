@@ -156,8 +156,8 @@ const close = game.querySelector('button')!
 close.append(createElement(X, { 'stroke-width': 1.6, 'aria-hidden': 'true' }))
 close.onclick = () => game.hidePopover()
 const questions = [
-  'What’s the hottest thing anyone’s ever whispered to you?',
-  'What’s one thing you’ve always wanted to try in bed?',
+  'How could I turn you on without touching you?',
+  'What’s one thing you’d want to try with me in this bed?',
 ]
 const hands = backs.map((card, i) => {
   const button = document.createElement('button')

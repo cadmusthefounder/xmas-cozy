@@ -17,15 +17,14 @@
       crossorigin
     />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="details.css?v=8" />
+    <link rel="stylesheet" href="details.css?v=10" />
     <link rel="stylesheet" href="book.css?v=8" />
     <link rel="stylesheet" href="globe.css?v=7" />
     <link rel="stylesheet" href="album.css?v=8" />
-    <link rel="stylesheet" href="biscuit.css?v=8" />
-    <link rel="stylesheet" href="frost.css?v=9" />
+    <link rel="stylesheet" href="frost.css?v=10" />
     <link rel="stylesheet" href="tickets.css?v=9" />
-    <link rel="stylesheet" href="frame.css?v=9" />
-    <link rel="stylesheet" href="cards.css?v=9" />
+    <link rel="stylesheet" href="frame.css?v=10" />
+    <link rel="stylesheet" href="cards.css?v=10" />
   </head>
   <body>
     <main>
@@ -86,7 +85,12 @@
             aria-label="Open the letter"
             aria-expanded="false"
           ></button>
-          <button class="spot" id="star" aria-label="Make a wish"></button>
+          <button
+            class="spot"
+            id="bough"
+            aria-label="Star and garland lights"
+            aria-pressed="true"
+          ></button>
           <button
             class="spot"
             id="mantel"
@@ -103,20 +107,22 @@
             id="stocking"
             aria-label="Open the stocking"
           ></button>
-          <button class="spot" id="cookies" aria-label="Ice a cookie"></button>
           <button class="spot" id="gift" aria-label="Open present"></button>
         </div>
       </div>
       <svg id="hints" aria-hidden="true"></svg>
-      <audio id="crackle" src="media/fire.m4a" preload="none" loop></audio>
+      <audio id="crackle" src="media/fire.m4a?v=10" preload="none" loop></audio>
       <audio
         id="record"
-        src="media/after-snowfall.mp3"
+        src="media/after-snowfall.mp3?v=10"
         preload="none"
         loop
       ></audio>
       <footer>
-        <h1>Merry <em>Christmas</em></h1>
+        <div class="greeting">
+          <h1>Merry <em>Christmas</em></h1>
+          <p id="guide">Drag to look around · Click objects</p>
+        </div>
         <nav aria-label="Cabin controls">
           <button
             id="explore"
@@ -269,6 +275,6 @@
         </button>
       </section>
     </main>
-    <script type="module" src="build/room.js?v=9"></script>
+    <script type="module" src="build/room.js?v=10"></script>
   </body>
 </html>

@@ -130,6 +130,7 @@ export function fitWorld(tall: boolean) {
   cx = parseFloat(room.style.left) + w / 2
   cy = parseFloat(room.style.top) + h / 2
   stage.style.perspectiveOrigin = cx + 'px ' + cy + 'px'
+  if (beforeGlass) aimAtGlass(tall, true)
   const name = tall ? 'portrait' : 'cabin'
   if (name !== layout) {
     layout = name
@@ -302,6 +303,7 @@ function draw() {
     Math.abs(zoom - 1) > 0.001
   if (away !== turning) {
     turning = away
+    if (away) document.getElementById('guide')!.classList.add('learned')
     document.body.classList.toggle('turning', away)
     button.textContent = away ? 'Home' : '360°'
     button.setAttribute('aria-label', away ? 'Home view' : '360° view')
@@ -346,7 +348,7 @@ export function turn(x: number, y: number, scale = 1) {
   if (cat.button.hidden || (beforeCat && scale < 1 && zoom <= beforeCat.zoom))
     beforeCat = undefined
 }
-function glide(angle: number, targetPitch = 0, targetZoom = 1) {
+function glide(angle: number, targetPitch = 0, targetZoom = 1, duration = 950) {
   cancelAnimationFrame(frame)
   const a = yaw,
     b = pitch,
@@ -357,7 +359,7 @@ function glide(angle: number, targetPitch = 0, targetZoom = 1) {
     matchMedia('(prefers-reduced-motion: reduce)').matches ||
     document.getElementById('motion')!.getAttribute('aria-pressed') === 'false'
   const tick = (ms: number) => {
-    const r = instant ? 1 : Math.min(1, (ms - start) / 950)
+    const r = instant ? 1 : Math.min(1, Math.max(0, (ms - start) / duration))
     const u = r * r * (3 - 2 * r)
     pitch = b * (1 - u) + targetPitch * u
     zoom = c * (1 - u) + targetZoom * u
@@ -366,6 +368,38 @@ function glide(angle: number, targetPitch = 0, targetZoom = 1) {
     if (r < 1) frame = requestAnimationFrame(tick)
   }
   frame = requestAnimationFrame(tick)
+}
+// Centre the same patch of window in both photographs. A tap returns
+// to the original camera even if the user had already panned or zoomed.
+let beforeGlass: { yaw: number; pitch: number; zoom: number } | undefined
+export function paneRect(tall: boolean) {
+  return tall
+    ? { x: 681, y: 1016, size: 250, width: 898, height: 1751 }
+    : { x: 1075, y: 539, size: 270, width: 1672, height: 941 }
+}
+function aimAtGlass(tall: boolean, instant: boolean) {
+  const { x, y, size, width, height } = paneRect(tall)
+  const focal = tall ? 630 : 690
+  const distance = Math.hypot(x - width / 2, focal)
+  const angle = Math.atan2(x - width / 2, focal)
+  const tilt = Math.atan2(height / 2 - y, distance)
+  const scale = (Math.min(innerWidth, innerHeight) * distance) / (f * size)
+  if (instant) {
+    cancelAnimationFrame(frame)
+    yaw = angle
+    pitch = tilt
+    zoom = scale
+  } else glide(angle, tilt, scale, 710)
+}
+export function focusGlass() {
+  beforeGlass = { yaw, pitch, zoom }
+  aimAtGlass(layout === 'portrait', false)
+}
+export function leaveGlass() {
+  if (!beforeGlass) return
+  const saved = beforeGlass
+  beforeGlass = undefined
+  glide(saved.yaw, saved.pitch, saved.zoom, 650)
 }
 export function home() {
   beforeCat = undefined

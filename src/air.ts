@@ -1,5 +1,3 @@
-import { drawFrost } from './frost'
-import { getBiscuit } from './biscuit'
 import { controls } from './controls'
 import { drawLetter, shootingStar } from './letter'
 export const canvas = document.querySelector<HTMLCanvasElement>('#weather')!
@@ -147,64 +145,6 @@ function northernLights(tall: boolean, t: number, strength: number) {
   ctx.restore()
 }
 
-const stars = [
-  [0, 70],
-  [-44, 32],
-  [-76, -5],
-  [-80, -39],
-  [-60, -64],
-  [-27, -60],
-  [1, -36],
-  [26, -62],
-  [54, -67],
-  [79, -47],
-  [83, -10],
-  [58, 24],
-  [0, 70],
-]
-function traceStars(tall: boolean, age: number) {
-  const progress = Math.min(12, age * 4.6)
-  const fade = Math.min(1, 8 - age, age * 5)
-  ctx.save()
-  ctx.translate(tall ? 671 : 1117, tall ? 555 : 247)
-  ctx.globalCompositeOperation = 'lighter'
-  ctx.shadowColor = '#ffdfa2'
-  ctx.strokeStyle = '#ffe9c0'
-  ctx.fillStyle = '#fff8e3'
-  for (let i = 0; i <= progress; i++) {
-    const [x, y] = stars[i]
-    const [endX, endY] = stars[i + 1] || stars[0]
-    const u = Math.min(1, progress - i)
-    const tx = x + (endX - x) * u,
-      ty = y + (endY - y) * u
-    ctx.globalAlpha = fade * 0.52
-    ctx.lineWidth = 1.35
-    ctx.shadowBlur = 6
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.lineTo(tx, ty)
-    ctx.stroke()
-    const pulse = 1 + Math.sin(age * 4 + i * 5) * 0.24
-    const size = (u < 1 ? 4 : 2.3) * pulse
-    ctx.globalAlpha = fade
-    ctx.shadowBlur = 10
-    ctx.beginPath()
-    ctx.arc(u < 1 ? tx : x, u < 1 ? ty : y, size, 0, Math.PI * 2)
-    ctx.fill()
-    if (i % 3 === 0 || u < 1) {
-      const sx = u < 1 ? tx : x,
-        sy = u < 1 ? ty : y
-      ctx.beginPath()
-      ctx.moveTo(sx - size * 2.7, sy)
-      ctx.lineTo(sx + size * 2.7, sy)
-      ctx.moveTo(sx, sy - size * 3.6)
-      ctx.lineTo(sx, sy + size * 3.6)
-      ctx.stroke()
-    }
-  }
-  ctx.restore()
-}
-
 export function air(
   t: number,
   dt: number,
@@ -212,7 +152,6 @@ export function air(
   sky: number,
   choice: number,
   age: number,
-  constellation: number,
   warmth: number,
 ) {
   const tall = portrait.matches
@@ -222,7 +161,6 @@ export function air(
   if (glass.complete && glass.naturalWidth) {
     if (sky > 0.005) northernLights(tall, t, sky)
     shootingStar(ctx, tall, age)
-    if (constellation >= 0) traceStars(tall, constellation)
     weather(
       t,
       tall,
@@ -251,7 +189,6 @@ export function air(
           ctx.drawImage(i > 4 ? soft : sharp, x - r, y - r, r * 2, r * 2.24)
         }
       })
-    drawFrost(ctx, tall)
     ctx.globalCompositeOperation = 'destination-in'
     ctx.globalAlpha = 1
     ctx.drawImage(glass, 0, 0, width, height)
@@ -283,19 +220,6 @@ export function air(
   petals()
   ctx.restore()
   drawLetter(ctx, tall, warmth)
-  const cookie = getBiscuit()
-  if (cookie) {
-    ctx.save()
-    ctx.translate(tall ? 500 : 844, tall ? 1434 : 789)
-    ctx.transform(1, 0.04, -0.36, 0.65, 0, 0)
-    ctx.rotate(-0.22)
-    ctx.shadowColor = '#240b05'
-    ctx.shadowBlur = 6
-    ctx.shadowOffsetY = 3
-    ctx.globalAlpha = 0.7 + 0.3 * warmth
-    ctx.drawImage(cookie, -48, -48, 96, 96)
-    ctx.restore()
-  }
   if (choice >= 0) {
     ctx.save()
     ctx.translate(...((tall ? [526, 1334] : [831, 690]) as [number, number]))

@@ -37,10 +37,9 @@ const anchors = [
   ['cups', 'Cocoa', [527, 1341, 76, -55], [838, 692, 76, -49]],
   ['stocking', 'Stocking', [214, 1022, -57, -36], [371, 489, 82, 22]],
   ['frost', 'Finish the heart', [637, 972, 49, -36], [992, 557, 102, -25]],
-  ['star', 'Make a wish', [833, 336, -103, 14], [1446, 199, -110, 23]],
+  ['bough', 'Star lights', [833, 336, -103, 14], [1446, 199, -110, 23]],
   ['gift', 'Present', [403, 1265, 31, -68], [520, 693, -67, 68]],
   ['letter', 'Open letter', [348, 1454, 33, 59], [705, 799, 50, 64]],
-  ['cookies', 'Ice a cookie', [505, 1437, 99, 16], [847, 792, 117, -32]],
 ] as const
 const front = anchors.map(([id, text, phone, wide]) => ({
   ...label(document.getElementById(id)!, text),

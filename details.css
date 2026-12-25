@@ -79,10 +79,6 @@ video {
   width: 30%;
   height: 24%;
 }
-body.wishing h1,
-body.wishing #hints {
-  opacity: 0;
-}
 @media (max-aspect-ratio: 1/1) {
   #stocking {
     left: 20%;
@@ -184,7 +180,7 @@ footer {
   width: 13%;
   height: 8%;
 }
-#star {
+#bough {
   left: 80%;
   top: 8%;
   width: 13%;
@@ -197,7 +193,7 @@ footer {
     width: 13%;
     height: 6%;
   }
-  #star {
+  #bough {
     left: 79%;
     top: 13%;
     width: 20%;
@@ -338,7 +334,7 @@ body:has(:popover-open) #hints {
   will-change: transform;
 }
 
-h1 {
+.greeting {
   font:
     370 clamp(36px, 4.6vw, 76px) / 1 Newsreader,
     serif;
@@ -347,14 +343,39 @@ h1 {
   white-space: nowrap;
   text-shadow: 0 2px 18px #170f09a6;
 }
-h1 em {
+.greeting h1 {
+  margin: 0;
+  font: inherit;
+}
+#guide {
+  margin: 5px 0 0;
+  letter-spacing: 0.012em;
+  font:
+    470 clamp(13px, 1.1vw, 16px) / 1.4 DM,
+    sans-serif;
+  text-shadow: 0 1px 4px #031330c9;
+}
+#guide.learned {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #guide {
+    transition: opacity 0.25s;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #guide {
+    font-size: clamp(11px, 3.23vw, 15px);
+  }
+}
+.greeting em {
   font-weight: 350;
 }
-#hints.all ~ footer h1,
-#hints:has(.active[data-for='sky']) ~ footer h1,
-body.turning h1,
+#hints.all ~ footer .greeting,
+#hints:has(.active[data-for='sky']) ~ footer .greeting,
+body.turning .greeting,
 body:has(#note:popover-open) footer,
-body:has(#cocoa:popover-open) h1 {
+body:has(#cocoa:popover-open) .greeting {
   opacity: 0;
   visibility: hidden;
 }
@@ -588,7 +609,7 @@ input::-moz-range-thumb {
   footer {
     justify-content: center;
   }
-  h1 {
+  .greeting {
     position: fixed;
     top: 29%;
     left: 36%;
@@ -662,7 +683,7 @@ input::-moz-range-thumb {
   #hints text {
     font-size: 18px;
   }
-  h1 {
+  .greeting {
     font-size: 29px;
   }
 }
@@ -689,7 +710,7 @@ input::-moz-range-thumb {
       transform: translateY(22vh) rotate(4deg) scale(0.55);
     }
   }
-  h1 {
+  .greeting {
     transition: opacity 0.3s;
   }
 }
@@ -720,8 +741,13 @@ body:has([popover]:not(#tray, #cocoa):popover-open) footer {
   }
 }
 @media (max-width: 650px) and (min-aspect-ratio: 1/1) {
-  h1 {
+  .greeting h1 {
     display: none;
+  }
+  .greeting {
+    position: absolute;
+    bottom: 100%;
+    text-align: center;
   }
   footer {
     justify-content: center;
@@ -733,14 +759,14 @@ body:has([popover]:not(#tray, #cocoa):popover-open) footer {
   }
 }
 @media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
-  h1 {
+  .greeting {
     top: 24%;
     left: 29%;
     right: 5%;
   }
 }
 @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 5/4) {
-  h1 {
+  .greeting {
     font-size: min(4.4vw, 56px);
   }
 }
@@ -752,19 +778,7 @@ body:has([popover]:not(#tray, #cocoa):popover-open) footer {
   opacity: 0.4;
   cursor: default;
 }
-#cookies {
-  left: 48%;
-  top: 81.5%;
-  width: 9%;
-  height: 6%;
-}
 @media (max-aspect-ratio: 1/1) {
-  #cookies {
-    left: 50%;
-    top: 80.7%;
-    width: 15%;
-    height: 6%;
-  }
   #cups {
     height: 5.7%;
   }

@@ -1,4 +1,4 @@
-// The speaker mutes and restores the last audible mix. The radio controls music.
+// The speaker mutes and restores the last mix. The radio controls music.
 type Track = 'music' | 'fire'
 const speaker = document.getElementById('sound')!
 const tracks = {
@@ -10,26 +10,25 @@ const buttons = {
   fire: document.querySelector<HTMLButtonElement>('[data-track=fire]')!,
 }
 const mix = { music: true, fire: true }
-let muted = true,
+// Browser permission is separate from someone's choice to mute a track.
+const blocked = new Set<Track>()
+let muted = false,
   lit = true
-// A tap on Juniper is a one-shot sound, independent of the ambient loops.
-// Honour an explicit mute even if the cat is tapped again.
 const purr = new Audio()
 purr.preload = 'none'
 purr.src = 'media/meow.mp3'
-let silent = false
 export function meow() {
-  if (!silent && purr.paused) {
+  if (!muted && purr.paused) {
     purr.currentTime = 0
     purr.play().catch(() => {})
   }
 }
-const audible = (key: Track) => !muted && mix[key] && (key !== 'fire' || lit)
+const audible = (key: Track) =>
+  !muted && !blocked.has(key) && mix[key] && (key !== 'fire' || lit)
 
 function sync() {
   const on = audible('music') || audible('fire')
-  if (!muted) silent = false
-  if (document.hidden || silent) purr.pause()
+  if (document.hidden || muted) purr.pause()
   speaker.title = on ? 'Mute' : 'Play ambience'
   speaker.setAttribute('aria-label', speaker.title)
   speaker.setAttribute('aria-pressed', String(on))
@@ -47,7 +46,8 @@ function sync() {
     else if (audio.paused)
       audio.play().catch((error) => {
         if (error.name === 'AbortError' || !audible(key)) return
-        mix[key] = false
+        if (error.name === 'NotAllowedError') blocked.add(key)
+        else mix[key] = false
         sync()
       })
   }
@@ -55,12 +55,13 @@ function sync() {
 
 function toggle(key: Track) {
   const other = key === 'music' ? 'fire' : 'music'
-  if (muted) {
-    mix[other] = false
+  if (muted || blocked.has(key)) {
+    if (!audible(other)) mix[other] = false
+    blocked.clear()
     mix[key] = true
     muted = false
   } else if (audible(key) && !audible(other)) {
-    silent = muted = true
+    muted = true
   } else mix[key] = !mix[key]
   sync()
 }
@@ -68,13 +69,28 @@ function toggle(key: Track) {
 export function setupSound() {
   speaker.onclick = () => {
     muted = audible('music') || audible('fire')
-    silent = muted
+    blocked.clear()
     if (!muted && !audible('music') && !audible('fire')) mix.music = true
     sync()
   }
   buttons.music.onclick = document.getElementById('radio')!.onclick = () =>
     toggle('music')
   buttons.fire.onclick = () => toggle('fire')
+  // A tap on a sound control has its own intent. Other gestures simply
+  // unlock any tracks the browser declined to start on page load.
+  function unlock(e: Event) {
+    if (
+      muted ||
+      !blocked.size ||
+      (e.target instanceof Element &&
+        e.target.closest('#sound, #radio, [data-track]'))
+    )
+      return
+    blocked.clear()
+    sync()
+  }
+  for (const event of ['pointerup', 'click', 'keydown'])
+    document.addEventListener(event, unlock, true)
   document.addEventListener('visibilitychange', sync)
   sync()
 }

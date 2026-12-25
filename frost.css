@@ -5,11 +5,8 @@
   max-width: none;
   max-height: none;
   width: 100vw;
-  height: 89dvh;
-  inset: auto 0 0;
-  border-radius: 16px 16px 0 0;
-  box-shadow: 0 -2px 24px #1426375e;
-  background: #0f2c45;
+  height: 100dvh;
+  background: transparent;
   overflow: hidden;
   color: var(--cream);
   touch-action: none;
@@ -17,51 +14,29 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-#glass canvas {
-  cursor: crosshair;
-  pointer-events: auto;
-  touch-action: none;
+#glass:popover-open {
+  animation: none;
 }
-#glass button {
-  filter: drop-shadow(0 1px 3px #112943);
-}
-#glass button:disabled {
-  opacity: 0.47;
-  cursor: default;
-}
-#glass button svg {
-  width: 24px;
-  height: 24px;
+#glass::backdrop {
+  background: transparent;
 }
 #glass .close {
-  margin: 0;
   position: absolute;
-  inset: 0 0 auto;
+  margin: 0;
+  inset: 0;
   width: 100%;
-  height: 48px;
+  height: 100%;
+  cursor: crosshair;
   touch-action: none;
-}
-#glass .close::after {
-  content: '';
-  width: 48px;
-  height: 4px;
-  background: #fff9;
-  border-radius: 4px;
 }
 #glass .erase {
   position: absolute;
   bottom: max(18px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
+  filter: drop-shadow(0 1px 3px #112943);
 }
-@media (prefers-reduced-motion: no-preference) {
-  #glass:popover-open {
-    animation: glass-open 0.42s ease-out;
-  }
-  @keyframes glass-open {
-    from {
-      opacity: 0;
-      transform: translateY(8%);
-    }
-  }
+#glass .erase:disabled {
+  opacity: 0.45;
+  cursor: default;
 }

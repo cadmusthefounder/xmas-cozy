@@ -12,7 +12,6 @@ import { controls, setupControls } from './controls'
 import { setupSound, soundFire } from './sound'
 import { openFrost } from './frost'
 import { openTickets } from './tickets'
-import { openBiscuit } from './biscuit'
 import { prepare, power, render } from './lighting'
 import { air, resizeAir, canvas } from './air'
 import { radiance } from './light'
@@ -20,6 +19,13 @@ import { radiance } from './light'
 const el = (id: string) => document.getElementById(id)!
 const room = el('room')
 const stage = el('stage')
+const guide = el('guide')
+if (matchMedia('(pointer: coarse)').matches)
+  guide.textContent = 'Swipe to look around · Tap objects'
+for (const item of [stage, el('explore'), el('tour')])
+  item.addEventListener('click', () => guide.classList.add('learned'), {
+    once: true,
+  })
 const hearth = el('hearth')
 const video = el('flames') as HTMLVideoElement
 const portrait = matchMedia('(max-aspect-ratio:1/1)')
@@ -53,7 +59,6 @@ let t = 0,
   fireLevel = 1,
   dirty = true
 let tall: boolean
-let starStart: number | null = null
 let wishStart: number | null = null
 el('note').addEventListener('toggle', () => {
   const open = el('note').matches(':popover-open')
@@ -147,9 +152,6 @@ function loop(now: number) {
   dirty = false
   if (playing) t += dt
   if (wishStart !== null && (!playing || t - wishStart > 6)) wishStart = null
-  if (starStart !== null && playing && t - starStart > 8) starStart = null
-  const constellation = starStart === null ? -1 : playing ? t - starStart : 3.5
-  document.body.classList.toggle('wishing', starStart !== null)
   const wish = wishStart !== null
   const age = wishStart === null ? -1 : playing ? t - wishStart - 1.8 : 1.04
   let transitioning = false
@@ -212,7 +214,6 @@ function loop(now: number) {
     levels.sky,
     choice,
     age,
-    constellation,
     Math.min(1, levels.ambient + 0.42 * levels.candles + 0.16 * levels.fire),
   )
   if (!frame && (playing || transitioning)) frame = requestAnimationFrame(loop)
@@ -245,16 +246,8 @@ for (const key of keys) {
 }
 el('mantel').onclick = () => set('ceiling', !target.ceiling)
 setupSound()
-el('cookies').onclick = openBiscuit
 el('frost').onclick = openFrost
-el('glass').addEventListener('toggle', repaint)
 el('stocking').onclick = openTickets
-el('star').onclick = () => {
-  if (!target.bough) set('bough', true)
-  starStart = starStart === null ? t : null
-  repaint()
-}
-window.addEventListener('biscuit-change', repaint)
 el('motion').onclick = () => {
   playing = !playing
   playback()
@@ -400,11 +393,7 @@ stage.addEventListener(
 )
 window.addEventListener(
   'pointerdown',
-  (e) => {
-    if (e.target !== el('star') && starStart !== null) {
-      starStart = null
-      repaint()
-    }
+  () => {
     wishStart = null
     if (playing && target.fire && video.paused) video.play().catch(() => {})
   },

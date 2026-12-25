@@ -5,12 +5,12 @@
 Drag or swipe to look around. Pinch or scroll to zoom. **360°** turns toward the bed and **Home** brings you back to the fire. You can also use the arrow keys, +, − and Escape.
 
 - Choose **Explore** or hover over an object to see what you can touch.
-- Tap the stocking for a date ticket, the cookie for icing, or the mugs for toppings.
-- Finish the heart on the frosted window with a finger. Drag the top handle down to see your drawing in the room. The eraser clears just your part. Tap the paper star or close the letter and watch the sky.
+- Tap the stocking for a date ticket or the mugs for toppings.
+- Finish the heart on the frosted window with a finger. Tap the glass to step back and see your drawing in the room. The eraser clears just your part. Tap the paper star to switch the garland lights on or off. Close the letter and watch the sky.
 - Look left for the illustrated book. Tap Juniper in her little house to lean in and hear her meow. Tap elsewhere in the room or press Escape to return to your previous view.
 - Flip a card on the blanket or turn over the photo by the bed. The cards just ask questions. The site collects no answers.
 - The shelf holds three photos. Swipe through them, then try the kettle or the radio.
-- The speaker plays or mutes the mix. Under **Sound**, choose music, fire crackle or both. The radio controls the music. An explicit mute silences Juniper too.
+- The music and crackling fire start together on load or on your first tap if your browser blocks autoplay. Tap the speaker to mute or resume. Under **Sound**, choose music, fire crackle or both. The radio controls the music. An explicit mute silences Juniper too.
 - The room lights start off. Hold and drag to move a light, or use **Lighting** to adjust the lights and shadows.
 - Under **Weather**, choose clear skies, snow or rain. Adjust wind and fog, or tap a window to see the northern lights.
 
