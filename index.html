@@ -17,9 +17,15 @@
       crossorigin
     />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="details.css?v=7" />
-    <link rel="stylesheet" href="book.css?v=7" />
+    <link rel="stylesheet" href="details.css?v=8" />
+    <link rel="stylesheet" href="book.css?v=8" />
     <link rel="stylesheet" href="globe.css?v=7" />
+    <link rel="stylesheet" href="album.css?v=8" />
+    <link rel="stylesheet" href="biscuit.css?v=8" />
+    <link rel="stylesheet" href="frost.css?v=8" />
+    <link rel="stylesheet" href="tickets.css?v=8" />
+    <link rel="stylesheet" href="frame.css?v=8" />
+    <link rel="stylesheet" href="cards.css?v=8" />
   </head>
   <body>
     <main>
@@ -33,14 +39,16 @@
               alt="Two mugs of cocoa by a Christmas tree, a wood fire and a snowy fjord."
           /></picture>
           <canvas id="view" aria-hidden="true"></canvas>
-          <video
-            id="flames"
-            loop
-            muted
-            playsinline
-            preload="auto"
-            aria-hidden="true"
-          ></video>
+          <div id="hearth" aria-hidden="true">
+            <video
+              id="flames"
+              loop
+              muted
+              playsinline
+              preload="auto"
+              aria-hidden="true"
+            ></video>
+          </div>
           <canvas id="weather" aria-hidden="true"></canvas>
           <button
             class="spot"
@@ -78,18 +86,24 @@
             aria-label="Open the letter"
             aria-expanded="false"
           ></button>
-          <button
-            class="spot"
-            id="bough"
-            aria-label="Star and garland"
-            aria-pressed="true"
-          ></button>
+          <button class="spot" id="star" aria-label="Make a wish"></button>
           <button
             class="spot"
             id="mantel"
             aria-label="Mantel candles"
             aria-pressed="true"
           ></button>
+          <button
+            class="spot"
+            id="frost"
+            aria-label="Draw on the window"
+          ></button>
+          <button
+            class="spot"
+            id="stocking"
+            aria-label="Open the stocking"
+          ></button>
+          <button class="spot" id="cookies" aria-label="Ice a cookie"></button>
           <button class="spot" id="gift" aria-label="Open present"></button>
         </div>
       </div>
@@ -113,18 +127,9 @@
           </button>
           <button id="tour" aria-label="Turn around the room">360°</button>
           <button
-            id="music"
-            aria-label="Play music"
-            title="Play music"
-            aria-pressed="false"
-          >
-            <i data-lucide="music-2" class="off"></i
-            ><i data-lucide="audio-lines" class="on"></i>
-          </button>
-          <button
             id="sound"
-            title="Fireplace sound"
-            aria-label="Fireplace sound"
+            title="Sound on"
+            aria-label="Sound on"
             aria-pressed="false"
           >
             <i data-lucide="volume-x" class="off"></i
@@ -132,8 +137,8 @@
           </button>
           <button
             id="menu"
-            title="Lighting and weather"
-            aria-label="Lighting and weather"
+            title="Lighting, weather and sound"
+            aria-label="Lighting, weather and sound"
             aria-expanded="false"
             aria-controls="tray"
           >
@@ -150,14 +155,23 @@
           </button>
         </nav>
       </footer>
-      <section id="tray" popover aria-label="Lighting and weather">
+      <section id="tray" popover aria-label="Lighting, weather and sound">
         <header>
           <button aria-controls="lighting" aria-pressed="true">Lighting</button>
           <button aria-controls="climate" aria-pressed="false">Weather</button>
+          <button aria-controls="mix" aria-pressed="false">Sound</button>
           <button class="close" aria-label="Close">
             <i data-lucide="x"></i>
           </button>
         </header>
+        <div id="mix" hidden>
+          <button data-track="music" aria-pressed="false">
+            <i data-lucide="radio"></i>Music
+          </button>
+          <button data-track="fire" aria-pressed="false">
+            <i data-lucide="flame"></i>Fire crackle
+          </button>
+        </div>
         <div id="lighting">
           <button data-light="ambient">
             <i data-lucide="lamp-ceiling"></i>Room lights
@@ -255,6 +269,6 @@
         </button>
       </section>
     </main>
-    <script type="module" src="build/room.js?v=7"></script>
+    <script type="module" src="build/room.js?v=8"></script>
   </body>
 </html>

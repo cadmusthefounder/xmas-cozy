@@ -1,0 +1,57 @@
+#glass {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  background: #0f2c45;
+  overflow: hidden;
+  color: var(--cream);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#glass canvas {
+  cursor: crosshair;
+  pointer-events: auto;
+  touch-action: none;
+}
+#glass button {
+  filter: drop-shadow(0 1px 3px #112943);
+}
+#glass button:disabled {
+  opacity: 0.47;
+  cursor: default;
+}
+#glass button svg {
+  width: 24px;
+  height: 24px;
+}
+#glass .close {
+  margin: 0;
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: max(12px, env(safe-area-inset-top));
+}
+#glass > div {
+  position: absolute;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #glass:popover-open {
+    animation: glass-open 0.42s ease-out;
+  }
+  @keyframes glass-open {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+}

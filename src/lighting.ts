@@ -29,7 +29,7 @@ import {
 export const power = {
   shadow: uniform(0.34),
   clear: uniform(0),
-  ambient: uniform(1),
+  ambient: uniform(0),
   bough: uniform(1),
   tree: uniform(1),
   candles: uniform(1),

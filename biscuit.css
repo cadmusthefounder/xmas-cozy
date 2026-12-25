@@ -1,0 +1,97 @@
+#biscuit {
+  --size: min(86vw, calc(95dvh - 126px), 474px);
+  border: 0;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  width: var(--size);
+  background: transparent;
+  color: var(--cream);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#biscuit::backdrop {
+  background: rgba(14, 9, 6, 0.61);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+#biscuit canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 18px #12060178);
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+#biscuit header,
+#biscuit .tools {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  min-height: 46px;
+  filter: drop-shadow(0 1px 2px #100c07);
+}
+#biscuit header {
+  font:
+    25px Hand,
+    cursive;
+}
+#biscuit .close {
+  position: absolute;
+  right: -6px;
+  margin: 0;
+}
+#biscuit button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+#biscuit button:enabled:hover,
+#biscuit button:active {
+  color: #ffdfae;
+}
+#biscuit button:active {
+  transform: scale(0.9);
+}
+#biscuit button svg {
+  width: 22px;
+  height: 22px;
+}
+#biscuit .tools button:first-child svg {
+  width: 25px;
+  height: 25px;
+}
+body:has(#biscuit:popover-open) footer {
+  visibility: hidden;
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  #biscuit {
+    --size: min(90dvh, 60vw);
+  }
+  #biscuit header,
+  #biscuit .tools {
+    position: absolute;
+    right: -65px;
+    flex-direction: column;
+    gap: 3px;
+  }
+  #biscuit header {
+    top: 0;
+  }
+  #biscuit .close {
+    position: static;
+  }
+  #biscuit header span {
+    display: none;
+  }
+  #biscuit .tools {
+    bottom: 0;
+  }
+}
+#biscuit .tools button[aria-pressed='true'] svg {
+  fill: #c14639;
+  stroke: #ffded0;
+}

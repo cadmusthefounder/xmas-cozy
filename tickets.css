@@ -1,0 +1,133 @@
+#tickets {
+  container-type: inline-size;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  width: min(480px, 88vw, calc(185dvh - 244px));
+  height: auto;
+  aspect-ratio: 1.95;
+  overflow: visible;
+  background: none;
+  color: var(--cream);
+  filter: drop-shadow(0 4px 8px #180a0355) drop-shadow(0 2px 2px #1b0c0488);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  animation: none;
+}
+#tickets::backdrop {
+  background: #130a0659;
+}
+#tickets .close {
+  position: absolute;
+  margin: 0;
+  right: -1%;
+  bottom: calc(100% + 4%);
+}
+#tickets .again {
+  position: absolute;
+  top: calc(100% + 6%);
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 8px;
+  padding: 0 12px;
+  white-space: nowrap;
+  font-size: 15px;
+  text-shadow: 0 1px 6px #1e0c03;
+}
+#tickets .again svg {
+  width: 16px;
+  height: 16px;
+}
+#tickets .ticket {
+  --stock: #f9eacb;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='172' height='172'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.26'/%3E%3C/svg%3E"),
+    linear-gradient(147deg, #fff4dc, var(--stock) 54%, #ebd4b1);
+  color: var(--ink);
+  transform: rotate(-3deg);
+  mask:
+    radial-gradient(circle at 0 50%, transparent 1cqw, #000 1.15cqw) left/100%
+      5% repeat-y,
+    radial-gradient(circle at 100% 50%, transparent 1cqw, #000 1.15cqw)
+      right/100% 5% repeat-y,
+    radial-gradient(circle at 79% 0, transparent 2.2cqw, #000 2.45cqw),
+    radial-gradient(circle at 79% 100%, transparent 2.2cqw, #000 2.45cqw),
+    radial-gradient(circle at 79% 50%, transparent 0.44cqw, #000 0.63cqw)
+      center/100% 5% repeat-y;
+  mask-composite: intersect;
+}
+#tickets .ticket:focus-visible {
+  outline-color: var(--ink);
+}
+#tickets .ticket-face,
+#tickets .stub {
+  position: absolute;
+  inset: 4.8% 23.5% 4.8% 3.4%;
+  border: 0.42cqw solid currentColor;
+  outline: 0.22cqw solid currentColor;
+  outline-offset: -1.3cqw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#tickets .ticket-face svg {
+  position: absolute;
+  width: 50%;
+  height: 33%;
+  top: 7%;
+}
+#tickets .ticket-face strong {
+  position: absolute;
+  top: 43%;
+  font:
+    550 9.4cqw/1 Newsreader,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+#tickets .pitch {
+  position: absolute;
+  top: 65%;
+  height: 28%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 91%;
+  text-wrap: balance;
+  font:
+    italic 440 4.6cqw/1.13 Newsreader,
+    Georgia,
+    serif;
+}
+#tickets .stub {
+  inset: 4.8% 3.4% 4.8% 81.5%;
+  background: var(--ink);
+  color: var(--stock);
+  mix-blend-mode: multiply;
+  writing-mode: vertical-rl;
+  flex-direction: column-reverse;
+  gap: 2cqw;
+  border-color: var(--ink);
+  outline-offset: -1.2cqw;
+}
+#tickets .stub span {
+  text-transform: uppercase;
+  font:
+    650 4.1cqw/1 Newsreader,
+    Georgia,
+    serif;
+  letter-spacing: 0.16em;
+}
+#tickets .stub small {
+  font:
+    600 2.8cqw/1 DM,
+    sans-serif;
+  letter-spacing: 0.19em;
+}

@@ -1,23 +1,8 @@
 import { ArrowLeft, ArrowRight, X, createElement } from 'lucide'
 
-// The opening and closing stanzas of Elinor Wylie's “Velvet Shoes” (1921).
-// https://en.wikisource.org/wiki/Nets_to_Catch_the_Wind/Velvet_Shoes
-// https://poets.org/poem/velvet-shoes
-const verses = [
-  [
-    'Let us walk in the white snow',
-    'In a soundless space;',
-    'With footsteps quiet and slow,',
-    'At a tranquil pace,',
-    'Under veils of white lace.',
-  ],
-  [
-    'We shall walk in velvet shoes:',
-    'Wherever we go',
-    'Silence will fall like dews',
-    'On white silence below.',
-    'We shall walk in the snow.',
-  ],
+const pages = [
+  ['“I forgot my gloves,” she said.', 'He offered her both of his.'],
+  ['She took one glove.', 'And his other hand.'],
 ]
 
 // Small two-ink woodcuts. The firs use the same printing block at different scales.
@@ -86,7 +71,7 @@ function engraving(page: number) {
 const book = document.createElement('section')
 book.id = 'book'
 book.popover = 'auto'
-book.setAttribute('aria-label', 'Velvet Shoes by Elinor Wylie')
+book.setAttribute('aria-label', 'Illustrated story')
 book.setAttribute('role', 'dialog')
 book.innerHTML = `
   <div class="leaves" aria-live="polite" aria-atomic="true"></div>
@@ -109,20 +94,18 @@ for (const [button, icon] of [
 
 let page = 0
 function show(index: number) {
-  const lines = verses[index].map((line) => `<span>${line}</span>`).join('')
+  const lines = pages[index].join('<br>')
   leaves.innerHTML = `
-    <div class="plate">${engraving(index)}<h2>Velvet Shoes</h2></div>
-    <div class="verse"><p>${lines}</p>
-    ${index ? '<cite>Elinor Wylie, 1921</cite>' : ''}
-    </div>`
+    <div class="plate">${engraving(index)}</div>
+    <div class="verse"><p>${lines}</p></div>`
   page = index
   prev.disabled = page === 0
-  next.disabled = page === verses.length - 1
-  counter.textContent = `${page + 1} / ${verses.length}`
+  next.disabled = page === pages.length - 1
+  counter.textContent = `${page + 1} / ${pages.length}`
 }
 
 function turn(direction: number) {
-  if (!verses[page + direction]) return
+  if (!pages[page + direction]) return
   show(page + direction)
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const lifting = leaves.querySelector<HTMLElement>(

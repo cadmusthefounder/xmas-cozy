@@ -21,8 +21,7 @@ import {
   CloudFog,
   MoonStar,
   Star,
-  Music2,
-  AudioLines,
+  Radio,
 } from 'lucide'
 
 export const controls = {
@@ -58,8 +57,7 @@ export function setupControls(repaint: () => void) {
       CloudFog,
       MoonStar,
       Star,
-      Music2,
-      AudioLines,
+      Radio,
     },
     attrs: { 'stroke-width': 1.55, 'aria-hidden': 'true' },
   })

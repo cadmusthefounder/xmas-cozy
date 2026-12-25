@@ -78,15 +78,6 @@
   height: auto;
   color: #273f4b;
 }
-#book h2 {
-  font:
-    italic 450 1.52em/1.1 Newsreader,
-    Georgia,
-    serif;
-  letter-spacing: -0.024em;
-  margin: 0.5em 0 0;
-  color: #69281f;
-}
 #book .verse {
   transform-origin: left;
   background:
@@ -102,19 +93,8 @@
 }
 #book p {
   margin: 0;
-  text-align: left;
-}
-#book p span {
-  display: block;
-}
-#book p span:not(:first-child, :nth-child(3)) {
-  padding-left: 1.25em;
-}
-#book cite {
-  position: absolute;
-  top: calc(51% + 5em);
-  font-size: 0.79em;
-  color: #7a3a2b;
+  text-align: center;
+  line-height: 1.7;
 }
 #book button {
   color: #593126;
@@ -156,12 +136,12 @@
   (max-width: 460px) and (min-height: 380px) {
   #book {
     width: min(400px, 89vw);
-    height: min(578px, 86dvh, 143vw);
-    font-size: clamp(13px, min(4.5vw, 3.45dvh), 20px);
+    height: min(510px, 86dvh, 125vw);
+    font-size: clamp(15px, min(5vw, 4dvh), 22px);
   }
   #book .leaves {
     grid-template-columns: 1fr;
-    grid-template-rows: 43% 40%;
+    grid-template-rows: 51% 30%;
     transform-origin: left;
     background:
       linear-gradient(
@@ -185,14 +165,8 @@
     height: 22%;
   }
   #book .plate svg {
-    width: 72%;
-    max-height: 66%;
-  }
-  #book h2 {
-    margin-top: 0.18em;
-  }
-  #book cite {
-    top: calc(50% + 4.96em);
+    width: 78%;
+    max-height: 74%;
   }
   #book .folio {
     left: 50%;

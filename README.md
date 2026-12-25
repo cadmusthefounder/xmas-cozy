@@ -2,13 +2,16 @@
 
 **[Visit the cabin](https://cadmusthefounder.github.io/xmas-cozy/)**
 
-Drag or swipe to look around. Pinch or scroll to zoom. **360°** turns toward the reading nook and **Home** brings you back to the fire. You can also use the arrow keys, +, − and Escape.
+Drag or swipe to look around. Pinch or scroll to zoom. **360°** turns toward the bed and **Home** brings you back to the fire. You can also use the arrow keys, +, − and Escape.
 
 - Choose **Explore** or hover over an object to see what you can touch.
-- Open the present and shake the snow globe. Tap the envelope, then close the letter and watch the sky.
-- Turn toward the open book or the bookshelf to read. Swipe to turn the page.
-- The radio and the music button play *After Snowfall*, an original instrumental. The speaker controls the fire crackle. Both start muted.
-- Hold and drag to move a light. Under **Lighting**, switch off **Room lights** to leave the fire, candles, Christmas lights and blue light from the windows. Each source has its own control.
+- Tap the stocking for a date ticket, the cookie for icing, or the mugs for toppings.
+- Draw on the frosted glass with a finger. Tap the paper star or close the letter and watch the sky.
+- Look left for the illustrated book. Tap Juniper in her little house to lean in and hear her meow.
+- Flip a card on the blanket or turn over the photo by the bed. The cards just ask questions. The site collects no answers.
+- The shelf holds three photos. Swipe through them, then try the kettle or the radio.
+- The speaker plays or mutes the mix. Under **Sound**, choose music, fire crackle or both. The radio controls the music. An explicit mute silences Juniper too.
+- The room lights start off. Hold and drag to move a light, or use **Lighting** to adjust the lights and shadows.
 - Under **Weather**, choose clear skies, snow or rain. Adjust wind and fog, or tap a window to see the northern lights.
 
 ## Inside the scene
@@ -19,7 +22,7 @@ The front lighting follows [KANA’s single-photo experiment](https://x.com/Kana
 
 Three.js and TSL combine the lights in linear space. The moving light uses GGX highlights and 18 depth samples for contact shadows in the front view. Around the sides and back, lighting uses angular falloff. Three.js falls back from WebGPU to WebGL 2. Weather is animated on both windows.
 
-Two perspective crops of an original Muse Video 2 clip fill the stone hearth. Frame brightness drives nearby reflections. The soundtrack was generated with Sound. The letter quotes [Lord Byron’s *She Walks in Beauty*](https://www.poetryfoundation.org/poems/43844/she-walks-in-beauty). The book uses the first and last stanzas of [Elinor Wylie’s *Velvet Shoes*](https://en.wikisource.org/wiki/Nets_to_Catch_the_Wind/Velvet_Shoes).
+The fire and Juniper use Muse Video 2 loops. Both fireplace views fade to unlit frames made from their own footage, so the logs stay put. The brightness of each frame drives the light on the stone. Sound generated the original instrumental *After Snowfall* and Juniper’s meow. The letter quotes [Lord Byron’s *She Walks in Beauty*](https://www.poetryfoundation.org/poems/43844/she-walks-in-beauty).
 
 ## Local development
 

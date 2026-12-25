@@ -1,4 +1,8 @@
 import { PerspectiveCamera, Vector3 } from 'three/webgpu'
+import { initKettle } from './kettle'
+import { openFrame } from './frame'
+import { openCards } from './cards'
+import { openAlbum } from './album'
 import { openBook } from './book'
 import { openGlobe } from './globe'
 
@@ -13,17 +17,17 @@ export function bearing(x: number, y: number) {
   )
 }
 const stage = document.getElementById('stage')!
-const record = document.getElementById('record') as HTMLAudioElement
-const music = document.getElementById('music')!
-const cue = document.getElementById('explore')!
 const areas = [
   ['pages', 'Read', [356, 389, 68], [325, 347, 61]],
+  ['cat', 'Pet Juniper', [231, 435, 83], [225, 391, 76]],
   ['reading', 'Lamp', [270, 303, 32], [276, 281, 33]],
-  ['shelf', 'Read', [830, 290, 87], [852, 266, 58]],
-  ['radio', 'Music', [945, 281, 47], [992, 253, 37]],
-  ['kettle', 'Cocoa', [952, 346, 42], [972, 315, 36]],
-  ['bedside', 'Lights', [1133, 276, 85], [1130, 285, 82]],
-  ['side-window', 'Northern lights', [1209, 299, 54], [1200, 285, 40]],
+  ['shelf', 'Photos', [830, 290, 87], [852, 266, 58]],
+  ['radio', 'Radio', [945, 281, 47], [992, 253, 37]],
+  ['kettle', 'Kettle', [952, 346, 42], [972, 315, 36]],
+  ['bedside', 'Lights', [1127, 271, 72], [1105, 269, 67]],
+  ['deal', 'Pick a card', [1141, 382, 52], [1178, 360, 55]],
+  ['side-window', 'Northern lights', [1215, 294, 46], [1201, 280, 40]],
+  ['frame', 'Photo', [1179, 324, 31], [1145, 306, 31]],
 ] as const
 
 export const objects = areas.map(([id, name, phone, wide]) => {
@@ -42,39 +46,22 @@ export const objects = areas.map(([id, name, phone, wide]) => {
   }
 })
 
-const radio = document.getElementById('radio')!
-function reflectMusic() {
-  const name = record.paused ? 'Play music' : 'Pause music'
-  music.title = name
-  radio.dataset.name = name
-  for (const button of [music, radio]) {
-    button.setAttribute('aria-pressed', String(!record.paused))
-    button.setAttribute('aria-label', name)
-  }
-}
-music.onclick = radio.onclick = () => {
-  if (record.paused) record.play().catch(reflectMusic)
-  else record.pause()
-}
-record.onplay = record.onpause = reflectMusic
-reflectMusic()
 document.getElementById('side-window')!.onclick = () =>
   document.getElementById('sky')!.click()
+initKettle(document.getElementById('kettle')!)
+document.getElementById('frame')!.onclick = openFrame
+document.getElementById('deal')!.onclick = openCards
 document.getElementById('gift')!.onclick = openGlobe
-document.getElementById('pages')!.onclick = document.getElementById(
-  'shelf',
-)!.onclick = openBook
-document.getElementById('kettle')!.setAttribute('popovertarget', 'cocoa')
+document.getElementById('pages')!.onclick = openBook
+document.getElementById('shelf')!.onclick = openAlbum
 
 const view = new Vector3()
-let timer = 0
 export function placeObjects(
   camera: PerspectiveCamera,
   tall: boolean,
   focus: number,
   turned: boolean,
 ) {
-  let found = false
   for (const { button, phone, wide, point } of objects) {
     view.copy(point[tall ? 0 : 1]).project(camera)
     const x = ((view.x + 1) * innerWidth) / 2,
@@ -89,7 +76,6 @@ export function placeObjects(
       y < innerHeight
     button.hidden = !visible
     if (!visible) continue
-    found = true
     const width = Math.min(
       innerWidth * 0.38,
       Math.max(46, ((tall ? phone : wide)[2] * focus) / 200),
@@ -98,18 +84,5 @@ export function placeObjects(
     button.style.height = Math.min(112, Math.max(46, width * 0.6)) + 'px'
     button.style.left = x + 'px'
     button.style.top = y + 'px'
-    button.style.setProperty(
-      '--offset',
-      Math.max(55 - x, Math.min(innerWidth - 55 - x, 0)) + 'px',
-    )
-    button.classList.toggle('below', y < 96)
-  }
-  clearTimeout(timer)
-  stage.classList.remove('suggest')
-  if (found && cue.getAttribute('aria-pressed') !== 'true') {
-    timer = window.setTimeout(() => {
-      stage.classList.add('suggest')
-      timer = window.setTimeout(() => stage.classList.remove('suggest'), 3300)
-    }, 500)
   }
 }

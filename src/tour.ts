@@ -10,13 +10,18 @@ import {
   WebGPURenderer,
   RepeatWrapping,
 } from 'three/webgpu'
-import { hideHints, placeHints } from './hints'
+import { catMap, loadCat, seeCat } from './cat'
+import { meow } from './sound'
+import { clearHover, placeHints } from './hints'
 
+import { frameMap, loadPrint } from './frame'
+import { cardMap } from './cards'
 import { sideWeather, weatherMap } from './pane'
 import {
   uv,
   vec2,
   float,
+  dot,
   uniform,
   positionLocal,
   smoothstep,
@@ -24,7 +29,7 @@ import {
   vec3,
   mix,
 } from 'three/tsl'
-import { bearing, placeObjects } from './objects'
+import { objects, bearing, placeObjects } from './objects'
 import { power } from './lighting'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
@@ -49,6 +54,22 @@ let yaw = 0,
   loaded = false,
   frame = 0
 let turning = false
+loadCat(() => {
+  if (loaded) renderer.render(scene, camera)
+})
+const cat = objects.find((item) => item.button.id === 'cat')!
+cat.button.onclick = () => {
+  meow()
+  const [x, y] = layout === 'portrait' ? cat.phone : cat.wide
+  glide(
+    ((x - 630) * Math.PI) / 630,
+    ((315 - y) * Math.PI) / 630,
+    Math.min(2.15, innerHeight / (f * 0.56)),
+  )
+}
+loadPrint(() => {
+  if (loaded) renderer.render(scene, camera)
+})
 const reading = uniform(1),
   bedside = uniform(1),
   cursor = uniform(new Vector3(-1, 0, 0))
@@ -126,12 +147,77 @@ export function fitWorld(tall: boolean) {
             r,
             direction.sub(vec3(bearing(x, y))).length(),
           ).oneMinus()
-        const book = tall ? spot(270, 303, 0.43) : spot(276, 281, 0.39)
-        const bed = spot(1155, 251, 0.52)
-        const original = texture(map).rgb
+        const book = tall ? spot(278, 328, 0.67) : spot(282, 307, 0.63)
+        const kitchen = spot(927, 302, 0.76).mul(0.24)
+        const bed = spot(1155, 288, 0.78)
+        const background = texture(map).rgb
+        const patch = vec2(
+          uv()
+            .x.mul(4096)
+            .sub(tall ? 3629 : 3749)
+            .div(160),
+          uv()
+            .y.oneMinus()
+            .mul(2048)
+            .sub(tall ? 1192 : 1120)
+            .div(100)
+            .oneMinus(),
+        )
+        const cards = texture(cardMap, patch)
+        const px = uv().x.mul(4096)
+        const py = uv().y.oneMinus().mul(2048)
+        const printY = py.sub(tall ? 1040 : 980).div(31)
+        const printX = px
+          .sub(tall ? 3820 : 3710)
+          .sub(printY.mul(tall ? 0 : 4))
+          .div(23)
+        const framed = printX
+          .greaterThan(0)
+          .and(printX.lessThan(1))
+          .and(printY.greaterThan(0))
+          .and(printY.lessThan(1))
+        const print = texture(frameMap, vec2(printX, printY.oneMinus()))
+        const picture = framed.select(
+          mix(background, print.rgb.mul(vec3(0.89, 0.69, 0.51)), print.a),
+          background,
+        )
+        const furnished = mix(
+          picture,
+          cards.rgb.mul(vec3(0.97, 0.8, 0.65)),
+          cards.a,
+        )
+        // Tangent plane for the little house. Direct latitude/longitude
+        // placement would stretch its roof as the viewer looks down.
+        const pet = cat.point[tall ? 0 : 1]
+        const right = new Vector3(0, 1, 0).cross(pet).negate().normalize()
+        const up = right.clone().cross(pet)
+        const facing = dot(direction, vec3(pet))
+        const local = vec2(
+          dot(direction, vec3(right)),
+          dot(direction, vec3(up)),
+        ).div(facing.max(0.01))
+        const at = local.div(tall ? vec2(0.485, 0.438) : vec2(0.425, 0.384))
+        const tile = texture(catMap, at.add(0.5))
+        // Bound the sample even at grazing angles where a low mip level
+        // could leak the averaged colour into the opposite side of the room.
+        const inTile = facing
+          .greaterThan(0.9)
+          .and(at.x.abs().lessThan(0.5))
+          .and(at.y.abs().lessThan(0.5))
+        const kitty = inTile.select(tile.a, float(0))
+        const original = mix(
+          furnished,
+          tile.rgb.mul(vec3(0.83, 0.62, 0.47)),
+          kitty,
+        )
         const intensity = power.ambient.mul(power.lamp.mul(0.76).oneMinus())
         const fill = mix(vec3(0.067, 0.104, 0.18), vec3(1), intensity)
-        const pools = book.mul(reading).add(bed.mul(bedside)).min(1)
+        const pools = book
+          .mul(reading)
+          .add(kitchen)
+          .add(kitty.pow(6).mul(reading.mul(0.42).add(0.16)))
+          .add(bed.mul(bedside))
+          .min(1)
         const lamps = book
           .mul(reading.oneMinus())
           .add(bed.mul(bedside.oneMinus()))
@@ -226,7 +312,8 @@ function draw() {
   if (Math.abs(wrap(yaw - 2.83)) < 1.48) sideWeather(power.time.value, skyLevel)
   renderer.render(scene, camera)
   placeObjects(camera, layout === 'portrait', focus, away)
-  if (!away) placeHints()
+  seeCat(!cat.button.hidden)
+  placeHints(camera)
 }
 export function scenePoint(x: number, y: number) {
   // Unproject pointer onto the image plane even after a turn.
@@ -241,13 +328,13 @@ export function scenePoint(x: number, y: number) {
 }
 export function turn(x: number, y: number, scale = 1) {
   cancelAnimationFrame(frame)
-  hideHints()
+  clearHover()
   yaw = wrap(yaw - x / (f * zoom))
   pitch = Math.min(1.36, Math.max(-1.36, pitch + y / (f * zoom)))
   zoom = Math.min(2.2, Math.max(0.88, zoom * scale))
   draw()
 }
-function glide(angle: number) {
+function glide(angle: number, targetPitch = 0, targetZoom = 1) {
   cancelAnimationFrame(frame)
   const a = yaw,
     b = pitch,
@@ -260,8 +347,8 @@ function glide(angle: number) {
   const tick = (ms: number) => {
     const r = instant ? 1 : Math.min(1, (ms - start) / 950)
     const u = r * r * (3 - 2 * r)
-    pitch = b * (1 - u)
-    zoom = 1 + (c - 1) * (1 - u)
+    pitch = b * (1 - u) + targetPitch * u
+    zoom = c * (1 - u) + targetZoom * u
     yaw = r === 1 ? angle : a + delta * u
     draw()
     if (r < 1) frame = requestAnimationFrame(tick)
@@ -275,11 +362,8 @@ button.onclick = () => {
   if (!layout) {
     button.textContent = '360°'
     fitWorld(matchMedia('(max-aspect-ratio:1/1)').matches)
-  } else glide(turning ? 0 : -1.55)
+  } else glide(turning ? 0 : 2.59)
 }
-document.getElementById('explore')!.addEventListener('click', () => {
-  if (turning && !stage.querySelector('.object:not([hidden])')) home()
-})
 stage.onwheel = (e) => {
   e.preventDefault()
   turn(0, 0, Math.exp(-e.deltaY * 0.001))

@@ -1,6 +1,10 @@
+import { syncCat } from './cat'
 import { changeExposure, aim, fitWorld, turn, home, scenePoint } from './tour'
 import { controls, setupControls } from './controls'
-import { hideHints } from './hints'
+import { setupSound, soundFire } from './sound'
+import { openFrost } from './frost'
+import { openTickets } from './tickets'
+import { openBiscuit } from './biscuit'
 import { prepare, power, render } from './lighting'
 import { air, resizeAir, canvas } from './air'
 import { radiance } from './light'
@@ -8,13 +12,13 @@ import { radiance } from './light'
 const el = (id: string) => document.getElementById(id)!
 const room = el('room')
 const stage = el('stage')
+const hearth = el('hearth')
 const video = el('flames') as HTMLVideoElement
-const audio = el('crackle') as HTMLAudioElement
 const portrait = matchMedia('(max-aspect-ratio:1/1)')
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
 const target = {
   fire: true,
-  ambient: true,
+  ambient: false,
   bough: true,
   tree: true,
   candles: true,
@@ -22,7 +26,7 @@ const target = {
   sky: false,
 }
 const levels = {
-  ambient: 1,
+  ambient: 0,
   bough: 1,
   fire: 1,
   tree: 1,
@@ -33,7 +37,6 @@ const levels = {
 type Key = keyof typeof target
 const keys = Object.keys(target) as Key[]
 let playing = !reduced.matches,
-  sounding = false,
   holding = false,
   choice = -1
 let t = 0,
@@ -42,7 +45,7 @@ let t = 0,
   fireLevel = 1,
   dirty = true
 let tall: boolean
-let opening = true
+let starStart: number | null = null
 let wishStart: number | null = null
 el('note').addEventListener('toggle', () => {
   const open = el('note').matches(':popover-open')
@@ -64,7 +67,10 @@ function fit() {
     video.src = tall ? 'media/stove.mp4?v=7' : 'media/hearth.mp4?v=7'
     video.muted = true
     const [x, y, w, h] = tall ? [36, 1050, 128, 214] : [90, 534, 176, 214]
-    Object.assign(video.style, {
+    Object.assign(hearth.style, {
+      backgroundImage: tall
+        ? 'url(media/stove-cold.webp)'
+        : 'url(media/hearth-cold.webp)',
       left: (100 * x) / canvas.width + '%',
       top: (100 * y) / canvas.height + '%',
       width: (100 * w) / canvas.width + '%',
@@ -77,15 +83,6 @@ function fit() {
     prepare(tall)
       .then(() => {
         if (layout !== tall) return
-        if (opening && playing) {
-          levels.tree = 0
-          levels.candles = 0
-          levels.ambient = 0.28
-          power.tree.value = power.candles.value = 0
-          power.ambient.value = 0.28
-          render()
-        }
-        opening = false
         el('view').style.visibility = 'visible'
 
         repaint()
@@ -117,18 +114,12 @@ function fit() {
 }
 
 function playback() {
-  if (playing && target.fire && !document.hidden) video.play().catch(() => {})
+  if (playing && (target.fire || levels.fire > 0) && !document.hidden)
+    video.play().catch(() => {})
   else video.pause()
-  if (sounding && target.fire && !document.hidden) {
-    audio.play().catch((error) => {
-      if (error.name !== 'AbortError') {
-        sounding = false
-        pressed(el('sound'), false)
-      }
-    })
-  } else audio.pause()
   el('motion').title = playing ? 'Pause animation' : 'Play animation'
   pressed(el('motion'), playing)
+  syncCat()
   el('motion').setAttribute(
     'aria-label',
     playing ? 'Pause animation' : 'Play animation',
@@ -148,6 +139,9 @@ function loop(now: number) {
   dirty = false
   if (playing) t += dt
   if (wishStart !== null && (!playing || t - wishStart > 6)) wishStart = null
+  if (starStart !== null && playing && t - starStart > 8) starStart = null
+  const constellation = starStart === null ? -1 : playing ? t - starStart : 3.5
+  document.body.classList.toggle('wishing', starStart !== null)
   const wish = wishStart !== null
   const age = wishStart === null ? -1 : playing ? t - wishStart - 1.8 : 1.04
   let transitioning = false
@@ -166,7 +160,15 @@ function loop(now: number) {
           : key === 'ambient'
             ? 0
             : +target[key] * 0.35,
-      key === 'sky' ? 1.3 : key === 'fire' ? 4 : key === 'tree' ? 2.2 : 5,
+      key === 'sky'
+        ? 1.3
+        : key === 'fire'
+          ? target.fire
+            ? 2.75
+            : 4
+          : key === 'tree'
+            ? 2.2
+            : 5,
     )
   const energy = tall ? radiance.stove : radiance.hearth
   const sample = Math.floor(video.currentTime * 24) % energy.length
@@ -182,7 +184,18 @@ function loop(now: number) {
   power.shadow.value = controls.shadow
   changeExposure(levels.sky)
   power.clear.value = controls.mode === 'snow' ? 1 - controls.amount : 1
-  video.style.opacity = String(video.readyState >= 2 ? levels.fire : 0.001)
+  // Collapse the flame tips first and let the embers outlast them.
+  // The cold plate and video share one clipped aperture and the same logs.
+  const heat = levels.fire
+  if (!heat && !video.paused) video.pause()
+  const fade = Math.sqrt(heat)
+  video.style.opacity =
+    video.readyState >= 2 ? String(Math.min(1, fade * 1.3)) : '0'
+  const edge = 123 - 205 * fade
+  video.style.maskImage =
+    heat > 0 && heat < 1
+      ? `linear-gradient(transparent ${edge - 42}%, black ${edge + 42}%)`
+      : 'none'
   render()
   air(
     t,
@@ -191,6 +204,7 @@ function loop(now: number) {
     levels.sky,
     choice,
     age,
+    constellation,
     Math.min(1, levels.ambient + 0.42 * levels.candles + 0.16 * levels.fire),
   )
   if (!frame && (playing || transitioning)) frame = requestAnimationFrame(loop)
@@ -198,14 +212,11 @@ function loop(now: number) {
 function set(key: Key, value: boolean) {
   target[key] = value
   document
-    .querySelectorAll('#' + key + ',[data-light="' + key + '"]')
+    .querySelectorAll('#' + key + ',' + '[data-light="' + key + '"]')
     .forEach((b) => pressed(b, value))
   if (key === 'ceiling') pressed(el('mantel'), value)
   if (key === 'fire') {
-    if (!value) {
-      sounding = false
-      pressed(el('sound'), false)
-    }
+    soundFire(value)
     playback()
   }
   repaint()
@@ -225,12 +236,16 @@ for (const key of keys) {
     })
 }
 el('mantel').onclick = () => set('ceiling', !target.ceiling)
-el('sound').onclick = () => {
-  sounding = !sounding
-  pressed(el('sound'), sounding)
-  if (sounding) set('fire', true)
-  playback()
+setupSound()
+el('cookies').onclick = openBiscuit
+el('frost').onclick = openFrost
+el('stocking').onclick = openTickets
+el('star').onclick = () => {
+  if (!target.bough) set('bough', true)
+  starStart = starStart === null ? t : null
+  repaint()
 }
+window.addEventListener('biscuit-change', repaint)
 el('motion').onclick = () => {
   playing = !playing
   playback()
@@ -246,7 +261,6 @@ for (const [trigger, id] of [
   panel.querySelector<HTMLButtonElement>('.close')!.onclick = () =>
     panel.hidePopover()
   panel.addEventListener('toggle', () => {
-    if (panel.matches(':popover-open')) hideHints()
     opener.setAttribute('aria-expanded', String(panel.matches(':popover-open')))
   })
   let start = 0
@@ -377,8 +391,11 @@ stage.addEventListener(
 )
 window.addEventListener(
   'pointerdown',
-  () => {
-    opening = false
+  (e) => {
+    if (e.target !== el('star') && starStart !== null) {
+      starStart = null
+      repaint()
+    }
     wishStart = null
     if (playing && target.fire && video.paused) video.play().catch(() => {})
   },
