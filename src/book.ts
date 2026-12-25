@@ -1,8 +1,8 @@
 import { ArrowLeft, ArrowRight, X, createElement } from 'lucide'
 
 const pages = [
-  ['“I forgot my gloves,” she said.', 'He offered her both of his.'],
-  ['She took one glove.', 'And his other hand.'],
+  ['“Just one drink,” she said.', 'That was three hours ago.'],
+  ['I’m glad he’s met someone.', 'I’d like my chair back.'],
 ]
 
 // Small two-ink woodcuts. The firs use the same printing block at different scales.
@@ -15,17 +15,14 @@ const cabin = `
   <path stroke="#fbebc6" opacity=".7" d="M120 85h4m12 0h15m-27 8h15m-44-2h7m-2-11h10m-7-2h5"/>
 `
 
-const walkers = `
-  <g fill="currentColor" stroke="currentColor" stroke-linecap="round">
-    <circle cx="131" cy="84" r="2.7"/>
-    <path d="M129 88q2-2 5 0l2 12h-10zM129 100l-2 8h2l2-8m1 0 1 6h2l-1-6"/>
-    <path fill="none" stroke-width="1.6" d="M129 89l-4 9m9-9 4 9m0 0 5-10m4 0 4 10"/>
-    <path d="M142 97l-1 10h2l2-9 1 11h2l-1-12"/>
-    <circle cx="145" cy="83" r="2.9"/>
-    <path d="M142 88q3-2 6 0l1 11h-9z"/>
-    <path stroke="#983626" fill="#983626" d="M128 84q2-7 6-1zM128 87h6l-1 1h-5q-6 7-12 4 5 0 12-5z"/>
-  </g>
-  <path fill="none" stroke="currentColor" opacity=".57" stroke-linecap="round" stroke-width="1.8" d="M128 111h1m12 2h1m-10 1h2m13 2h2m-22 3h2m11 2h2m-10 3h2m12 3h2m-28 4h3m12 4h3m-28 4h4m11 4h3m-30 6h5m9 5h4"/>
+const cat = `
+  <path fill="currentColor" d="M119 140q-5-18 8-33l-4-7-1-20 11 9q6-2 12 0l10-10-1 21-5 7q12 17 6 33z"/>
+  <path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M150 137q29 7 27-13c-2-12-15-4-10 1"/>
+  <path fill="#ffda83" d="M127 97q6-2 9 3-6 2-9-3m23 0q-6-2-9 3 6 2 9-3"/>
+  <path fill="#fff2d2" d="M136 103h5l-2.5 3zM132 112l7 14 6-14q-6 4-13 0"/>
+  <path fill="none" stroke="currentColor" d="M130 103l-16-3m16 5-17 2m34-4 16-3m-16 5 17 2m-67 35h87m-67 4h25"/>
+  <path stroke="#983626" stroke-width="4" d="M128 109q10 3 21 0"/>
+  <circle cx="139" cy="113" r="2.5" fill="#ffca6e"/>
 `
 
 function engraving(page: number) {
@@ -64,7 +61,7 @@ function engraving(page: number) {
     </g>
     <path fill="none" stroke="currentColor" stroke-linecap="round" d="M8 104q50-11 81-8t63 0q57-3 111 9m-222 4 19-2m-6 5 26-3m-55 0 6-1m16 10 40-3m73-3q26 6 61 4m-20 6-21-3m-4 9-10-2m20-25 54 8m-160 17-14 2m21-26 11-1m69 2 15 2"/>
     ${forest(44, 104, 0.8)}${forest(65, 99, 0.6)}${forest(206, 99, 0.59)}${forest(229, 104, 0.88)}
-    ${page ? walkers : `<path stroke="currentColor" fill="none" d="M101 96q-16 5 14 7t-6 12q-34 8-5 21m6-40q-6 4 19 6t11 11q-28 10-13 17 8 5 31 8m-34-29-5 2m-15 15 2 3m4-9 7-3m7 20 17 6m-18-3 9 4"/>`}
+    ${page ? cat : `<path stroke="currentColor" fill="none" d="M101 96q-16 5 14 7t-6 12q-34 8-5 21m6-40q-6 4 19 6t11 11q-28 10-13 17 8 5 31 8m-34-29-5 2m-15 15 2 3m4-9 7-3m7 20 17 6m-18-3 9 4"/>`}
   </svg>`
 }
 
