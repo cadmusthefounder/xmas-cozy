@@ -1,9 +1,12 @@
+import { setupTour } from './tour'
+import { placeHints, hideHints } from './hints'
 import { prepare, power, render } from './lighting'
 import { air, resizeAir, canvas } from './air'
 import { radiance } from './light'
 
 const el = (id: string) => document.getElementById(id)!
 const room = el('room')
+const tour = el('panorama') as HTMLDialogElement
 const video = el('flames') as HTMLVideoElement
 const audio = el('crackle') as HTMLAudioElement
 const portrait = matchMedia('(max-aspect-ratio:1/1)')
@@ -30,6 +33,33 @@ let t = 0,
   dirty = true
 let tall: boolean
 let opening = true
+let wishStart: number | null = null
+function endWish() {
+  wishStart = null
+  document.body.classList.remove('watching')
+  el('return').hidden = true
+  room.inert = false
+  el('letter').focus({ preventScroll: true })
+  hideHints()
+  repaint()
+}
+el('wish').onclick = () => {
+  el('note').hidePopover()
+  hideHints()
+  wishStart = t
+  document.body.classList.add('watching')
+  room.inert = true
+  el('return').hidden = false
+  el('return').focus({ preventScroll: true })
+  repaint()
+}
+el('return').onclick = endWish
+document.querySelector('main')!.addEventListener('click', (event) => {
+  if (wishStart !== null && event.target === event.currentTarget) endWish()
+})
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && wishStart !== null) endWish()
+})
 const pressed = (button: Element, state: boolean) =>
   button.setAttribute('aria-pressed', String(state))
 function repaint() {
@@ -82,11 +112,13 @@ function fit() {
     left: (innerWidth - w) * 0.14 + 'px',
     top: (innerHeight - h) * (tall ? 0.76 : 0.55) + 'px',
   })
+  placeHints()
   repaint()
 }
 
 function playback() {
-  if (playing && target.fire && !document.hidden) video.play().catch(() => {})
+  if (!tour.open && playing && target.fire && !document.hidden)
+    video.play().catch(() => {})
   else video.pause()
   if (sounding && target.fire && !document.hidden) {
     audio.play().catch((error) => {
@@ -97,12 +129,16 @@ function playback() {
     })
   } else audio.pause()
   pressed(el('motion'), playing)
+  el('motion').setAttribute(
+    'aria-label',
+    playing ? 'Pause animation' : 'Play animation',
+  )
   repaint()
 }
 
 function loop(now: number) {
   frame = 0
-  if (document.hidden) return
+  if (document.hidden || tour.open) return
   if (now - last < 31 && !dirty) {
     frame = requestAnimationFrame(loop)
     return
@@ -111,6 +147,9 @@ function loop(now: number) {
   last = now
   dirty = false
   if (playing) t += dt
+  if (wishStart !== null && t - wishStart > 8.5) endWish()
+  const wish = wishStart !== null
+  const age = wishStart === null ? -1 : playing ? t - wishStart - 1.8 : 1.04
   let transitioning = false
   function smooth(from: number, to: number, rate: number) {
     if (!playing || Math.abs(from - to) < 0.001) return to
@@ -120,7 +159,15 @@ function loop(now: number) {
   for (const key of keys)
     levels[key] = smooth(
       levels[key],
-      +target[key],
+      !wish
+        ? +target[key]
+        : key === 'sky'
+          ? 1
+          : key === 'snow'
+            ? +target.snow * 0.22
+            : key === 'ceiling'
+              ? 0
+              : +target[key] * 0.35,
       key === 'sky' ? 1.3 : key === 'fire' ? 4 : key === 'tree' ? 2.2 : 5,
     )
   const energy = tall ? radiance.stove : radiance.hearth
@@ -134,8 +181,8 @@ function loop(now: number) {
   power.lamp.value = smooth(power.lamp.value, +holding, 12)
   video.style.opacity = String(video.readyState >= 2 ? levels.fire : 0.001)
   render()
-  air(t, playing ? dt : 0, levels.snow, levels.sky, choice)
-  if (playing || transitioning) frame = requestAnimationFrame(loop)
+  air(t, playing ? dt : 0, levels.snow, levels.sky, choice, age, levels.candles)
+  if (!frame && (playing || transitioning)) frame = requestAnimationFrame(loop)
 }
 function set(key: Key, value: boolean) {
   target[key] = value
@@ -174,6 +221,7 @@ el('motion').onclick = () => {
 for (const [trigger, id] of [
   ['menu', 'tray'],
   ['cups', 'cocoa'],
+  ['letter', 'note'],
 ]) {
   const opener = el(trigger),
     panel = el(id)
@@ -181,6 +229,7 @@ for (const [trigger, id] of [
   panel.querySelector<HTMLButtonElement>('.close')!.onclick = () =>
     panel.hidePopover()
   panel.addEventListener('toggle', () => {
+    if (panel.matches(':popover-open')) hideHints()
     opener.setAttribute('aria-expanded', String(panel.matches(':popover-open')))
   })
   let start = 0
@@ -262,10 +311,12 @@ window.addEventListener(
   'pointerdown',
   () => {
     opening = false
-    if (playing && target.fire && video.paused) video.play().catch(() => {})
+    if (!tour.open && playing && target.fire && video.paused)
+      video.play().catch(() => {})
   },
   true,
 )
+setupTour(playback, () => ({ playing, fire: target.fire, snow: target.snow }))
 video.onloadeddata = repaint
 window.addEventListener('resize', fit)
 document.addEventListener('visibilitychange', playback)

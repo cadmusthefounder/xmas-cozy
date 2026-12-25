@@ -1,3 +1,4 @@
+import { drawLetter, shootingStar } from './letter'
 export const canvas = document.querySelector<HTMLCanvasElement>('#weather')!
 const ctx = canvas.getContext('2d')!
 const portrait = matchMedia('(max-aspect-ratio:1/1)')
@@ -96,6 +97,8 @@ export function air(
   snow: number,
   sky: number,
   choice: number,
+  age: number,
+  warmth: number,
 ) {
   const tall = portrait.matches
   const { width, height } = canvas
@@ -103,6 +106,7 @@ export function air(
   ctx.save()
   ctx.clip(glass)
   if (sky > 0.005) northernLights(tall, t, sky)
+  shootingStar(ctx, tall, age)
   if (snow > 0.005)
     flakes.forEach((layer, i) => {
       for (const f of layer) {
@@ -143,6 +147,7 @@ export function air(
   }
   ctx.restore()
   petals()
+  drawLetter(ctx, tall, warmth)
   if (choice >= 0) {
     ctx.save()
     ctx.translate(...((tall ? [491, 1331] : [831, 690]) as [number, number]))
@@ -173,13 +178,13 @@ function petals() {
   const positions = portrait.matches
     ? [
         [353, 1441, 0.4, 1],
-        [395, 1454, -0.6, 0.72],
+        [321, 1464, -0.6, 0.72],
         [545, 1399, -0.4, 0.88],
         [249, 1461, -0.2, 0.8],
       ]
     : [
         [682, 783, 0.35, 1],
-        [720, 795, -0.7, 0.72],
+        [696, 806, -0.7, 0.72],
         [894, 754, -0.4, 0.9],
         [572, 816, -0.3, 0.8],
       ]
