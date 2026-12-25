@@ -569,6 +569,10 @@ input::-moz-range-thumb {
   outline-color: #6f382d;
 }
 
+#note > p {
+  color: #872c28;
+  margin: 0;
+}
 #note blockquote {
   margin: 0;
 }
@@ -615,7 +619,7 @@ input::-moz-range-thumb {
     left: 36%;
     right: 1%;
     text-align: center;
-    font-size: min(8.1vw, 5.5vh);
+    font-size: min(6.25vw, 5.5vh);
     text-shadow: 0 2px 12px #01132f9e;
   }
   #tray {
